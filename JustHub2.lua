@@ -5405,7 +5405,6 @@ return nil, "Dashboard content is immutable"
 end
 dashboard.addSection = immutableSectionMessage
 dashboard.AddSection = immutableSectionMessage
-dashboard.Scope = nil
 selectTab(dashboard)
 return window
 end, debug.traceback)
