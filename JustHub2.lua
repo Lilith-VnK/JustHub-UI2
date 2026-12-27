@@ -331,7 +331,7 @@ local REQUIRED_KEYS = {
 "Color Theme", "Color Text", "Color Dark Text",
 }
 local THEMES = {
-Darker = { ["Color Hub 1"] = Color3.fromRGB(18, 24, 34), ["Color Hub 2"] = Color3.fromRGB(25, 33, 46), ["Color Stroke"] = Color3.fromRGB(54, 68, 86), ["Color Theme"] = Color3.fromRGB(82, 211, 165), ["Color Text"] = Color3.fromRGB(239, 245, 250), ["Color Dark Text"] = Color3.fromRGB(171, 185, 201) },
+Darker = { ["Color Hub 1"] = Color3.fromRGB(13, 19, 29), ["Color Hub 2"] = Color3.fromRGB(22, 31, 44), ["Color Stroke"] = Color3.fromRGB(48, 64, 82), ["Color Theme"] = Color3.fromRGB(88, 224, 190), ["Color Text"] = Color3.fromRGB(242, 247, 252), ["Color Dark Text"] = Color3.fromRGB(151, 169, 190) },
 Dark = { ["Color Hub 1"] = Color3.fromRGB(25, 25, 30), ["Color Hub 2"] = Color3.fromRGB(35, 35, 40), ["Color Stroke"] = Color3.fromRGB(60, 60, 70), ["Color Theme"] = Color3.fromRGB(80, 200, 255), ["Color Text"] = Color3.fromRGB(245, 245, 250), ["Color Dark Text"] = Color3.fromRGB(170, 170, 180) },
 Purple = { ["Color Hub 1"] = Color3.fromRGB(20, 15, 30), ["Color Hub 2"] = Color3.fromRGB(30, 25, 40), ["Color Stroke"] = Color3.fromRGB(50, 40, 65), ["Color Theme"] = Color3.fromRGB(150, 100, 255), ["Color Text"] = Color3.fromRGB(240, 240, 245), ["Color Dark Text"] = Color3.fromRGB(170, 160, 190) },
 Light = { ["Color Hub 1"] = Color3.fromRGB(210, 210, 215), ["Color Hub 2"] = Color3.fromRGB(230, 230, 235), ["Color Stroke"] = Color3.fromRGB(180, 180, 190), ["Color Theme"] = Color3.fromRGB(0, 140, 255), ["Color Text"] = Color3.fromRGB(40, 40, 45), ["Color Dark Text"] = Color3.fromRGB(90, 90, 100) },
@@ -348,14 +348,18 @@ Galaxy = { ["Color Hub 1"] = Color3.fromRGB(10, 0, 30), ["Color Hub 2"] = Color3
 Vintage = { ["Color Hub 1"] = Color3.fromRGB(120, 90, 60), ["Color Hub 2"] = Color3.fromRGB(140, 110, 80), ["Color Stroke"] = Color3.fromRGB(100, 70, 50), ["Color Theme"] = Color3.fromRGB(190, 150, 120), ["Color Text"] = Color3.fromRGB(70, 50, 40), ["Color Dark Text"] = Color3.fromRGB(100, 90, 80) },
 Rainbow = { ["Color Hub 1"] = Color3.fromRGB(240, 240, 240), ["Color Hub 2"] = Color3.fromRGB(255, 255, 255), ["Color Stroke"] = Color3.fromRGB(200, 200, 200), ["Color Theme"] = Color3.fromRGB(255, 100, 100), ["Color Text"] = Color3.fromRGB(30, 30, 30), ["Color Dark Text"] = Color3.fromRGB(90, 90, 90) },
 Midnight = { ["Color Hub 1"] = Color3.fromRGB(0, 0, 20), ["Color Hub 2"] = Color3.fromRGB(5, 5, 30), ["Color Stroke"] = Color3.fromRGB(0, 0, 80), ["Color Theme"] = Color3.fromRGB(50, 50, 255), ["Color Text"] = Color3.fromRGB(250, 250, 255), ["Color Dark Text"] = Color3.fromRGB(190, 190, 220) },
+Graphite = { ["Color Hub 1"] = Color3.fromRGB(20, 23, 28), ["Color Hub 2"] = Color3.fromRGB(31, 36, 43), ["Color Stroke"] = Color3.fromRGB(67, 76, 88), ["Color Theme"] = Color3.fromRGB(230, 184, 92), ["Color Text"] = Color3.fromRGB(245, 246, 248), ["Color Dark Text"] = Color3.fromRGB(167, 175, 186) },
+Aurora = { ["Color Hub 1"] = Color3.fromRGB(9, 19, 31), ["Color Hub 2"] = Color3.fromRGB(17, 33, 49), ["Color Stroke"] = Color3.fromRGB(41, 75, 92), ["Color Theme"] = Color3.fromRGB(70, 220, 210), ["Color Text"] = Color3.fromRGB(235, 250, 250), ["Color Dark Text"] = Color3.fromRGB(154, 190, 198) },
+Ember = { ["Color Hub 1"] = Color3.fromRGB(28, 15, 17), ["Color Hub 2"] = Color3.fromRGB(46, 24, 25), ["Color Stroke"] = Color3.fromRGB(92, 48, 47), ["Color Theme"] = Color3.fromRGB(255, 117, 82), ["Color Text"] = Color3.fromRGB(255, 244, 239), ["Color Dark Text"] = Color3.fromRGB(205, 164, 154) },
+Monochrome = { ["Color Hub 1"] = Color3.fromRGB(17, 17, 19), ["Color Hub 2"] = Color3.fromRGB(29, 29, 32), ["Color Stroke"] = Color3.fromRGB(70, 70, 76), ["Color Theme"] = Color3.fromRGB(225, 228, 235), ["Color Text"] = Color3.fromRGB(248, 248, 250), ["Color Dark Text"] = Color3.fromRGB(164, 166, 173) },
 }
 local TOKENS = {
-Geometry = { WindowRadius = 14, SidebarRadius = 11, CardRadius = 10, ControlRadius = 8, InputRadius = 7, PopupRadius = 9 },
-Spacing = { XS = 4, SM = 8, MD = 12, LG = 16, XL = 22 },
-Animation = { General = 0.18, Hover = 0.12, Press = 0.09, Tab = 0.18, Popup = 0.18, Toggle = 0.16, Notification = 0.24 },
-Typography = { Title = 18, Subtitle = 11, Section = 14, Body = 13, Small = 11 },
-Dimensions = { Header = 58, Sidebar = 168, MinWidth = 320, MinHeight = 280, DropdownHeader = 44, DropdownSingle = 154, DropdownMulti = 158 },
-Controls = { Toggle = 48, Slider = 68, TextBox = 50, ColorPicker = 96, ScriptBox = 128, ConfigManager = 148, Button = 48, Bind = 48, Label = 28, Menu = 36 },
+Geometry = { WindowRadius = 16, SidebarRadius = 13, CardRadius = 12, ControlRadius = 10, InputRadius = 9, PopupRadius = 13 },
+Spacing = { XS = 4, SM = 8, MD = 12, LG = 16, XL = 24, XXL = 30 },
+Animation = { General = 0.2, Hover = 0.14, Press = 0.1, Tab = 0.2, Popup = 0.22, Toggle = 0.17, Notification = 0.26 },
+Typography = { Title = 20, Subtitle = 10, Section = 14, Body = 13, Small = 11 },
+Dimensions = { Header = 64, Sidebar = 184, MinWidth = 292, MinHeight = 320, DropdownHeader = 46, DropdownSingle = 166, DropdownMulti = 170 },
+Controls = { Toggle = 50, Slider = 72, TextBox = 54, ColorPicker = 100, ScriptBox = 136, ConfigManager = 154, Button = 50, Bind = 50, Label = 30, Menu = 38, Progress = 72, Status = 48 },
 }
 local function validTheme(theme)
 if type(theme) ~= "table" then return false end
@@ -399,6 +403,8 @@ bucket[property] = {Key = themeKey, Updater = customUpdater}
 if customUpdater then
 local ok, err = pcall(customUpdater, self.Current)
 if not ok then
+bucket[property] = nil
+if not next(bucket) then self.Bindings[instance] = nil end
 warn("[JustHub] Theme binding failed: " .. tostring(err))
 return false
 end
@@ -1213,7 +1219,7 @@ end)()
 Modules.ConfigManager = (function()
 local ConfigManager = {}
 ConfigManager.__index = ConfigManager
-local SCHEMA_VERSION = 4
+local SCHEMA_VERSION = 5
 local Util = Modules.Util
 local function serialize(value, seen, depth)
 depth = (depth or 0) + 1
@@ -1222,7 +1228,7 @@ if typeof(value) == "Color3" then
 return {__JustHubType = "Color3", R = value.R, G = value.G, B = value.B}
 end
 if typeof(value) == "EnumItem" then
-return value.Name
+return {__JustHubType = "EnumItem", EnumType = value.EnumType.Name, Name = value.Name}
 end
 if type(value) ~= "table" then
 local valueType = type(value)
@@ -1264,6 +1270,12 @@ for index, child in ipairs(value) do array[index] = deserialize(child, depth) en
 return array
 end
 local marker = value.__JustHubType or value.__type
+if marker == "EnumItem" then
+local enumType = type(value.EnumType) == "string" and Enum[value.EnumType] or nil
+local item = enumType and enumType[value.Name] or nil
+if typeof(item) == "EnumItem" then return item end
+error("Configuration contains an invalid EnumItem value", 0)
+end
 if marker == "Color3" then
 local red = tonumber(value.R)
 local green = tonumber(value.G)
@@ -1380,6 +1392,9 @@ end
 function ConfigManager:Load(fileName)
 local readOk, raw, resolvedPath = self.Storage:Read(fileName or "JustHub_Config.json")
 if not readOk then return false, raw end
+if type(raw) ~= "string" or #raw > 2097152 then
+return false, "Configuration file exceeds the 2 MB safety limit"
+end
 local decodeOk, decoded = pcall(function()
 return self.HttpService:JSONDecode(raw)
 end)
@@ -1397,6 +1412,8 @@ end
 if version < SCHEMA_VERSION then
 warn("[JustHub] Migrating legacy configuration schema v" .. tostring(version) .. " to v" .. SCHEMA_VERSION)
 end
+local applyOk, report = self.State:ApplyConfig(values)
+if not applyOk then return false, report end
 if self.MetaBridge and type(self.MetaBridge.Apply) == "function" and type(decoded.Save) == "table" then
 local metaOk, metaErr = pcall(function()
 self.MetaBridge.Apply(deserialize(decoded.Save))
@@ -1405,8 +1422,6 @@ if not metaOk then
 warn("[JustHub] Could not apply saved window settings: " .. tostring(metaErr))
 end
 end
-local applyOk, report = self.State:ApplyConfig(values)
-if not applyOk then return false, report end
 if self.Notify then
 local summary = type(report) == "table" and (" (" .. tostring(report.Applied) .. " applied, " .. tostring(report.Skipped) .. " skipped)") or ""
 self.Notify("Load Config", "Loaded: " .. tostring(resolvedPath) .. summary, 3)
@@ -1466,6 +1481,14 @@ NoProfiles = "No saved profiles yet",
 PressKey = "Press a key...",
 Locked = "Locked",
 Unlocked = "Unlocked",
+CommandPalette = "Command palette",
+CommandHint = "Search commands and pages...",
+NoResults = "No matching controls found",
+NoCommands = "No matching commands",
+QuickActions = "Quick actions",
+SearchHint = "Search controls  ·  /",
+ProfileDeleteConfirm = "Confirm delete",
+Ready = "READY",
 },
 id = {
 Search = "Cari kontrol...",
@@ -1484,6 +1507,14 @@ NoProfiles = "Belum ada profil tersimpan",
 PressKey = "Tekan tombol...",
 Locked = "Terkunci",
 Unlocked = "Tidak terkunci",
+CommandPalette = "Command palette",
+CommandHint = "Cari perintah dan halaman...",
+NoResults = "Tidak ada kontrol yang cocok",
+NoCommands = "Tidak ada perintah yang cocok",
+QuickActions = "Aksi cepat",
+SearchHint = "Cari kontrol  ·  /",
+ProfileDeleteConfirm = "Konfirmasi hapus",
+Ready = "SIAP",
 },
 }
 function Localization.new()
@@ -2928,26 +2959,43 @@ local button = actionButton(frame, buttonText, UDim2.new(0.56, 0, 0.5, -15), UDi
 ColorKey = "Color Theme", TextColorKey = "Color Hub 1", Scope = scope, TextSize = 11,
 })
 local enabled = true
-scope:Connect(button.Activated, function()
-if not enabled then return end
+local busy = false
+local originalText = button.Text
+local function activate()
+if not enabled or busy then return false end
 local now = os.clock()
-if now - lastActivated < cooldown then return end
+if now - lastActivated < cooldown then return false end
 lastActivated = now
-Util.SafeCall("Button callback " .. title, callback)
+busy = true
+button.Active = false
+button.Text = tostring(options.LoadingText or "Working...")
+task.spawn(function()
+local ok, err = Util.SafeCall("Button callback " .. title, callback)
+if scope:IsAlive() then
+busy = false
+button.Text = enabled and originalText or tostring(options.DisabledText or originalText)
+button.Active = enabled
+if not ok then Library:Notify({Title = title, Message = tostring(err), Duration = 4}) end
+end
 end)
+return true
+end
+scope:Connect(button.Activated, activate)
 local handle = setmetatable({
 Frame = frame,
 Instance = button,
 Activated = button.Activated,
 SetEnabled = function(_, value)
 enabled = value ~= false
-button.Active = enabled
+button.Active = enabled and not busy
 button.Selectable = enabled
 button.TextTransparency = enabled and 0 or 0.5
+if not enabled then button.Text = tostring(options.DisabledText or originalText) elseif not busy then button.Text = originalText end
 return enabled
 end,
 GetEnabled = function() return enabled end,
-Fire = function() button.Activated:Fire() end,
+Fire = function() return activate() end,
+Destroy = function() scope:Destroy() end,
 }, {
 __index = function(_, key) return button[key] end,
 __newindex = function(_, key, value) button[key] = value end,
@@ -3062,11 +3110,25 @@ local ok, result = Library:LoadConfig(name)
 if not ok then Library:Notify({Title = "Load Config", Message = tostring(result), Duration = 4}) end
 end)
 end)
+local deleteArmedUntil = 0
 scope:Connect(deleteButton.Activated, function()
-run("Delete Config", function(name)
-local ok, result = Library:DeleteConfig(name)
-if not ok then Library:Notify({Title = "Delete Config", Message = tostring(result), Duration = 4}) end
-end)
+local now = os.clock()
+if now > deleteArmedUntil then
+ deleteArmedUntil = now + 4
+ deleteButton.Text = localize("ProfileDeleteConfirm")
+ scope:Delay(4.05, function()
+  if os.clock() > deleteArmedUntil then
+   deleteButton.Text = localize("DeleteProfile")
+  end
+ end)
+ return
+end
+ deleteArmedUntil = 0
+ deleteButton.Text = localize("DeleteProfile")
+ run("Delete Config", function(name)
+  local ok, result = Library:DeleteConfig(name)
+  if not ok then Library:Notify({Title = "Delete Config", Message = tostring(result), Duration = 4}) end
+ end)
 end)
 local handle = {
 Frame = frame,
@@ -3080,6 +3142,220 @@ refreshProfiles()
 refreshSearch()
 return frame, handle
 end
+function Methods:addParagraph(options)
+options = type(options) == "table" and options or {Text = tostring(options or "")}
+local title = tostring(options.Name or options.Title or "Information")
+local bodyText = tostring(options.Text or options.Description or "")
+local frame = make("Frame", {
+Name = "ParagraphControl",
+Size = UDim2.new(1, -2, 0, 0),
+AutomaticSize = Enum.AutomaticSize.Y,
+BackgroundColor3 = Theme:Get("Color Hub 2"),
+BackgroundTransparency = 0,
+BorderSizePixel = 0,
+LayoutOrder = nextOrder(self),
+}, self.Content)
+bind(frame, "BackgroundColor3", "Color Hub 2")
+rounded(frame, Tokens.Geometry.ControlRadius)
+stroke(frame, "Color Stroke", 1)
+local accent = make("Frame", {
+Size = UDim2.new(0, 3, 1, -18),
+Position = UDim2.new(0, 0, 0, 9),
+BackgroundColor3 = Theme:Get("Color Theme"),
+BorderSizePixel = 0,
+}, frame)
+bind(accent, "BackgroundColor3", "Color Theme")
+rounded(accent, 2)
+local content = make("Frame", {
+Position = UDim2.new(0, 14, 0, 9),
+Size = UDim2.new(1, -26, 0, 0),
+AutomaticSize = Enum.AutomaticSize.Y,
+BackgroundTransparency = 1,
+}, frame)
+make("UIListLayout", {Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder}, content)
+local heading = textLabel(content, title, UDim2.new(), UDim2.new(1, 0, 0, 20), {
+Font = Enum.Font.GothamBold,
+TextSize = Util.ClampNumber(options.TitleSize, 10, 24, 13),
+})
+heading.LayoutOrder = 1
+local paragraph = textLabel(content, bodyText, UDim2.new(), UDim2.new(1, 0, 0, 0), {
+Font = Enum.Font.Gotham,
+TextSize = Util.ClampNumber(options.TextSize, 9, 18, 11),
+ColorKey = options.ColorKey or "Color Dark Text",
+Wrapped = true,
+YAlign = Enum.TextYAlignment.Top,
+})
+paragraph.AutomaticSize = Enum.AutomaticSize.Y
+paragraph.LayoutOrder = 2
+paragraph.TextYAlignment = Enum.TextYAlignment.Top
+paragraph.TextWrapped = true
+frame:SetAttribute("JustHubSearch", (title .. " " .. bodyText):lower())
+table.insert(self.Controls, frame)
+local scope = newControlScope(self, frame, title)
+applyRole(frame, options)
+refreshSearch()
+return {
+Frame = frame,
+SetTitle = function(_, value)
+if not scope:IsAlive() then return false end
+heading.Text = tostring(value or "")
+frame:SetAttribute("JustHubSearch", (heading.Text .. " " .. paragraph.Text):lower())
+refreshSearch()
+return true
+end,
+SetText = function(_, value)
+if not scope:IsAlive() then return false end
+paragraph.Text = tostring(value or "")
+frame:SetAttribute("JustHubSearch", (heading.Text .. " " .. paragraph.Text):lower())
+refreshSearch()
+return true
+end,
+Destroy = function() scope:Destroy() end,
+}
+end
+function Methods:addDivider(options)
+options = type(options) == "string" and {Text = options} or (type(options) == "table" and options or {})
+local title = tostring(options.Text or "")
+local frame = make("Frame", {
+Name = "DividerControl",
+Size = UDim2.new(1, -4, 0, title ~= "" and 28 or 16),
+BackgroundTransparency = 1,
+BorderSizePixel = 0,
+LayoutOrder = nextOrder(self),
+}, self.Content)
+if title ~= "" then
+local label = textLabel(frame, title, UDim2.new(0, 2, 0, 0), UDim2.new(0, 170, 1, 0), {
+Font = Enum.Font.GothamBold,
+TextSize = 10,
+ColorKey = "Color Dark Text",
+Truncate = true,
+})
+local line = make("Frame", {
+Position = UDim2.new(0, 178, 0.5, 0),
+Size = UDim2.new(1, -182, 0, 1),
+BackgroundColor3 = Theme:Get("Color Stroke"),
+BorderSizePixel = 0,
+}, frame)
+bind(line, "BackgroundColor3", "Color Stroke")
+else
+local line = make("Frame", {
+Position = UDim2.new(0, 4, 0.5, 0),
+Size = UDim2.new(1, -8, 0, 1),
+BackgroundColor3 = Theme:Get("Color Stroke"),
+BorderSizePixel = 0,
+}, frame)
+bind(line, "BackgroundColor3", "Color Stroke")
+end
+frame:SetAttribute("JustHubSearch", title:lower())
+table.insert(self.Controls, frame)
+local scope = newControlScope(self, frame, "Divider")
+applyRole(frame, options)
+refreshSearch()
+return {Frame = frame, Destroy = function() scope:Destroy() end}
+end
+function Methods:addProgressBar(options)
+options = type(options) == "table" and options or {}
+local title = tostring(options.Name or "Progress")
+local minimum = tonumber(options.Min) or 0
+local maximum = tonumber(options.Max) or 100
+if not finiteNumber(minimum) then minimum = 0 end
+if not finiteNumber(maximum) or maximum <= minimum then maximum = minimum + 100 end
+local default = tonumber(options.Default or options.Value) or minimum
+if not finiteNumber(default) then default = minimum end
+default = math.clamp(default, minimum, maximum)
+local callback = type(options.Callback) == "function" and options.Callback or nil
+local frame = makeCard(self, title, Tokens.Controls.Progress or 72, "ProgressControl")
+local scope = newControlScope(self, frame, title)
+applyRole(frame, options)
+textLabel(frame, title, UDim2.new(0, 13, 0, 5), UDim2.new(0.72, -13, 0, 20), {
+Font = Enum.Font.GothamSemibold, TextSize = 12, Truncate = true,
+})
+local valueLabel = textLabel(frame, "", UDim2.new(1, -76, 0, 5), UDim2.new(0, 63, 0, 20), {
+Font = Enum.Font.GothamBold, TextSize = 11, ColorKey = "Color Theme", Align = Enum.TextXAlignment.Right,
+})
+local rail = make("Frame", {
+Position = UDim2.new(0, 13, 0, 34),
+Size = UDim2.new(1, -26, 0, 8),
+BackgroundColor3 = Theme:Get("Color Hub 1"),
+BorderSizePixel = 0,
+}, frame)
+bind(rail, "BackgroundColor3", "Color Hub 1")
+rounded(rail, 5)
+local fill = make("Frame", {
+Size = UDim2.new(0, 0, 1, 0),
+BackgroundColor3 = Theme:Get(options.ColorKey or "Color Theme"),
+BorderSizePixel = 0,
+}, rail)
+bind(fill, "BackgroundColor3", options.ColorKey or "Color Theme")
+rounded(fill, 5)
+local description
+if type(options.Description) == "string" and options.Description ~= "" then
+ description = textLabel(frame, options.Description, UDim2.new(0, 13, 0, 47), UDim2.new(1, -26, 0, 16), {
+ Font = Enum.Font.Gotham, TextSize = 9, ColorKey = "Color Dark Text", Truncate = true,
+ })
+end
+local function render(value)
+local ratio = math.clamp((value - minimum) / (maximum - minimum), 0, 1)
+fill.Size = UDim2.new(ratio, 0, 1, 0)
+valueLabel.Text = tostring(math.floor(ratio * 100 + 0.5)) .. "%"
+end
+local handle = createHandle(self, scope, title, default,
+function(value)
+return finiteNumber(value) and value >= minimum and value <= maximum, "Progress value is outside its configured bounds"
+end,
+render, callback, resolveControlId(self, title, options),
+function(value)
+local number = tonumber(value)
+if finiteNumber(number) then return math.clamp(number, minimum, maximum) end
+return value
+end)
+if not handle then return frame end
+if options.FireOnInit == true then fireInit(scope, title, callback, default) end
+return frame, handle
+end
+function Methods:addStatus(options)
+options = type(options) == "table" and options or {}
+local title = tostring(options.Name or "System status")
+local default = options.Default == nil and "Ready" or tostring(options.Default)
+local callback = type(options.Callback) == "function" and options.Callback or nil
+local frame = makeCard(self, title, Tokens.Controls.Status or 48, "StatusControl")
+local scope = newControlScope(self, frame, title)
+applyRole(frame, options)
+local dot = make("Frame", {
+Size = UDim2.new(0, 9, 0, 9),
+Position = UDim2.new(0, 14, 0.5, -4),
+BackgroundColor3 = Color3.fromRGB(76, 210, 145),
+BorderSizePixel = 0,
+}, frame)
+rounded(dot, 5)
+local heading = textLabel(frame, title, UDim2.new(0, 31, 0, 4), UDim2.new(0.62, -31, 0, 18), {
+Font = Enum.Font.GothamMedium, TextSize = 10, ColorKey = "Color Dark Text", Truncate = true,
+})
+local valueLabel = textLabel(frame, default, UDim2.new(0, 31, 0, 21), UDim2.new(1, -45, 0, 20), {
+Font = Enum.Font.GothamBold, TextSize = 12, Truncate = true,
+})
+local statusColors = {
+ready = Color3.fromRGB(76, 210, 145), success = Color3.fromRGB(76, 210, 145),
+active = Color3.fromRGB(76, 210, 145), warning = Color3.fromRGB(245, 185, 75),
+error = Color3.fromRGB(245, 91, 105), failed = Color3.fromRGB(245, 91, 105),
+offline = Color3.fromRGB(135, 145, 160), idle = Color3.fromRGB(135, 145, 160),
+}
+local function render(value)
+valueLabel.Text = tostring(value)
+local color = statusColors[tostring(value):lower()] or Theme:Get("Color Theme")
+dot.BackgroundColor3 = color
+end
+local handle = createHandle(self, scope, title, default,
+function(value) return type(value) == "string", "Status value must be a string" end,
+render, callback, resolveControlId(self, title, options))
+if not handle then return frame end
+if options.FireOnInit == true then fireInit(scope, title, callback, default) end
+return frame, handle
+end
+Methods.AddParagraph = Methods.addParagraph
+Methods.AddDivider = Methods.addDivider
+Methods.AddProgressBar = Methods.addProgressBar
+Methods.AddStatus = Methods.addStatus
 Methods.AddMenu = Methods.addMenu
 Methods.AddChromaToggle = Methods.addChromaToggle
 Methods.AddToggle = Methods.addToggle
@@ -3217,8 +3493,8 @@ return true
 end
 local viewport = getViewport()
 local savedSize = type(Library.Save.UISize) == "table" and Library.Save.UISize or {}
-local desiredWidth = Util.ClampNumber(options.Width or savedSize[1], 0, 10000, 760)
-local desiredHeight = Util.ClampNumber(options.Height or savedSize[2], 0, 10000, 520)
+local desiredWidth = Util.ClampNumber(options.Width or savedSize[1], 0, 10000, 860)
+local desiredHeight = Util.ClampNumber(options.Height or savedSize[2], 0, 10000, 580)
 local maxInitialWidth = math.max(240, viewport.X - 24)
 local maxInitialHeight = math.max(200, viewport.Y - 24)
 local minInitialWidth = math.min(Tokens.Dimensions.MinWidth, maxInitialWidth)
@@ -3245,17 +3521,51 @@ BackgroundTransparency = 0, BorderSizePixel = 0,
 Active = true, ZIndex = 2,
 }, main)
 bind(header, "BackgroundColor3", "Color Hub 1")
-local title = makeText(header, options.Name or "JustHub", UDim2.new(0, 20, 0, 7), UDim2.new(1, -180, 0, 22), {
-Font = Enum.Font.GothamBold, TextSize = 17, Truncate = true,
+local headerGradient = make("UIGradient", {
+Color = ColorSequence.new({
+ColorSequenceKeypoint.new(0, Theme:Get("Color Hub 1")),
+ColorSequenceKeypoint.new(1, Theme:Get("Color Hub 2")),
+}),
+Rotation = 0,
+}, header)
+Theme:Bind(headerGradient, "Color", nil, function(theme)
+headerGradient.Color = ColorSequence.new({
+ColorSequenceKeypoint.new(0, theme["Color Hub 1"]),
+ColorSequenceKeypoint.new(1, theme["Color Hub 2"]),
 })
-local subtitle = makeText(header, tostring(options.Subtitle or options.SubTitle or "MODULAR INTERFACE FRAMEWORK"), UDim2.new(0, 20, 0, 30), UDim2.new(1, -180, 0, 16), {
+end)
+local headerAccent = make("Frame", {
+Name = "HeaderAccent",
+Position = UDim2.new(0, 0, 1, -2),
+Size = UDim2.new(1, 0, 0, 2),
+BackgroundColor3 = Theme:Get("Color Theme"),
+BorderSizePixel = 0,
+ZIndex = 4,
+}, header)
+bind(headerAccent, "BackgroundColor3", "Color Theme")
+local brandMark = make("Frame", {
+Name = "BrandMark",
+Position = UDim2.new(0, 16, 0.5, -16),
+Size = UDim2.new(0, 32, 0, 32),
+BackgroundColor3 = Theme:Get("Color Theme"),
+BorderSizePixel = 0,
+ZIndex = 4,
+}, header)
+rounded(brandMark, 10)
+local brandGlyph = makeText(brandMark, "J", UDim2.new(), UDim2.new(1, 0, 1, 0), {
+Font = Enum.Font.GothamBlack, TextSize = 18, ColorKey = "Color Hub 1", Align = Enum.TextXAlignment.Center, ZIndex = 5,
+})
+local title = makeText(header, options.Name or "JustHub", UDim2.new(0, 58, 0, 8), UDim2.new(1, -248, 0, 23), {
+Font = Enum.Font.GothamBold, TextSize = 18, Truncate = true,
+})
+local subtitle = makeText(header, tostring(options.Subtitle or options.SubTitle or "CONTROL CENTER  /  MODULAR WORKSPACE"), UDim2.new(0, 59, 0, 34), UDim2.new(1, -248, 0, 15), {
 Font = Enum.Font.GothamMedium, TextSize = 9, ColorKey = "Color Dark Text", Truncate = true,
 })
 local headerButtons = make("Frame", {
 Name = "HeaderActions",
 AnchorPoint = Vector2.new(1, 0.5),
 Position = UDim2.new(1, -14, 0.5, 0),
-Size = UDim2.new(0, 146, 0, 30),
+Size = UDim2.new(0, 178, 0, 30),
 BackgroundTransparency = 1, ZIndex = 4,
 }, header)
 make("UIListLayout", {
@@ -3265,10 +3575,11 @@ VerticalAlignment = Enum.VerticalAlignment.Center,
 Padding = UDim.new(0, 6),
 SortOrder = Enum.SortOrder.LayoutOrder,
 }, headerButtons)
-local minimizeButton = makeHeaderButton(headerButtons, "MinimizeButton", "−", "Color Hub 2", 1)
-local maximizeButton = makeHeaderButton(headerButtons, "MaximizeButton", "□", "Color Hub 2", 2)
-local lockButton = makeHeaderButton(headerButtons, "LockButton", "U", "Color Hub 2", 3)
-local closeButton = makeHeaderButton(headerButtons, "CloseButton", "×", "Color Stroke", 4)
+local commandButton = makeHeaderButton(headerButtons, "CommandButton", "⌘", "Color Hub 2", 1)
+local minimizeButton = makeHeaderButton(headerButtons, "MinimizeButton", "−", "Color Hub 2", 2)
+local maximizeButton = makeHeaderButton(headerButtons, "MaximizeButton", "□", "Color Hub 2", 3)
+local lockButton = makeHeaderButton(headerButtons, "LockButton", "⌑", "Color Hub 2", 4)
+local closeButton = makeHeaderButton(headerButtons, "CloseButton", "×", "Color Stroke", 5)
 local body = make("Frame", {
 Name = "Body",
 Position = UDim2.new(0, 0, 0, Tokens.Dimensions.Header),
@@ -3300,9 +3611,27 @@ BackgroundTransparency = 0, BorderSizePixel = 0,
 }, sidebar)
 bind(playerCard, "BackgroundColor3", "Color Hub 2")
 corner(playerCard, 7)
-makeText(playerCard, player.DisplayName or player.Name, UDim2.new(0, 9, 0, 0), UDim2.new(1, -18, 1, 0), {
-Font = Enum.Font.GothamSemibold, TextSize = 11, Truncate = true,
+local avatar = make("ImageLabel", {
+Name = "PlayerAvatar",
+Position = UDim2.new(0, 7, 0.5, -15),
+Size = UDim2.new(0, 30, 0, 30),
+BackgroundColor3 = Theme:Get("Color Stroke"),
+BorderSizePixel = 0,
+Image = "",
+}, playerCard)
+rounded(avatar, 9)
+local playerName = makeText(playerCard, player.DisplayName or player.Name, UDim2.new(0, 44, 0, 5), UDim2.new(1, -52, 0, 17), {
+Font = Enum.Font.GothamSemibold, TextSize = 10, Truncate = true,
 })
+local playerHandle = makeText(playerCard, "@" .. player.Name, UDim2.new(0, 44, 0, 22), UDim2.new(1, -52, 0, 14), {
+Font = Enum.Font.Gotham, TextSize = 8, ColorKey = "Color Dark Text", Truncate = true,
+})
+task.spawn(function()
+local ok, image = pcall(function()
+return Players:GetUserThumbnailAsync(player.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
+end)
+if ok and avatar.Parent then avatar.Image = image end
+end)
 local tabList = make("ScrollingFrame", {
 Name = "TabList",
 Position = UDim2.new(0, 8, 0, 118),
@@ -3341,35 +3670,69 @@ Font = Enum.Font.GothamBold, TextSize = 20, ColorKey = "Color Dark Text", Align 
 local searchBox = make("TextBox", {
 Name = "SearchBox",
 Position = UDim2.new(0, 34, 0, 0),
-Size = UDim2.new(1, -44, 1, 0),
+Size = UDim2.new(1, -70, 1, 0),
 BackgroundTransparency = 1, BorderSizePixel = 0,
 Text = "",
-PlaceholderText = context.Localize("Search"),
+PlaceholderText = context.Localize("SearchHint"),
 Font = Enum.Font.Gotham, TextSize = 11,
 TextColor3 = Theme:Get("Color Text"),
 PlaceholderColor3 = Theme:Get("Color Dark Text"),
 ClearTextOnFocus = false,
 TextXAlignment = Enum.TextXAlignment.Left,
 }, searchFrame)
-if context.LocalizationManager then context.LocalizationManager:Track(searchBox, "PlaceholderText", "Search") end
+if context.LocalizationManager then context.LocalizationManager:Track(searchBox, "PlaceholderText", "SearchHint") end
 bind(searchBox, "TextColor3", "Color Text")
 bind(searchBox, "PlaceholderColor3", "Color Dark Text")
+local searchClear = make("TextButton", {
+Name = "ClearSearch",
+AnchorPoint = Vector2.new(1, 0.5),
+Position = UDim2.new(1, -7, 0.5, 0),
+Size = UDim2.new(0, 24, 0, 24),
+BackgroundColor3 = Theme:Get("Color Hub 1"),
+BorderSizePixel = 0,
+Text = "×",
+Font = Enum.Font.GothamBold,
+TextSize = 15,
+TextColor3 = Theme:Get("Color Dark Text"),
+AutoButtonColor = false,
+Visible = false,
+ZIndex = 5,
+}, searchFrame)
+bind(searchClear, "BackgroundColor3", "Color Hub 1")
+bind(searchClear, "TextColor3", "Color Dark Text")
+rounded(searchClear, 7)
 local pages = make("Frame", {
 Name = "TabPages",
 Position = UDim2.new(0, 12, 0, 60),
 Size = UDim2.new(1, -24, 1, -72),
 BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 2,
 }, content)
+local emptyState = make("Frame", {
+Name = "EmptySearchState",
+AnchorPoint = Vector2.new(0.5, 0.5),
+Position = UDim2.new(0.5, 0, 0.55, 0),
+Size = UDim2.new(1, -32, 0, 112),
+BackgroundTransparency = 1,
+Visible = false,
+ZIndex = 20,
+}, content)
+local emptyGlyph = makeText(emptyState, "⌕", UDim2.new(0, 0, 0, 0), UDim2.new(1, 0, 0, 38), {
+Font = Enum.Font.GothamBold, TextSize = 32, ColorKey = "Color Stroke", Align = Enum.TextXAlignment.Center,
+})
+local emptyText = makeText(emptyState, context.Localize("NoResults"), UDim2.new(0, 0, 0, 44), UDim2.new(1, 0, 0, 24), {
+Font = Enum.Font.GothamMedium, TextSize = 12, ColorKey = "Color Dark Text", Align = Enum.TextXAlignment.Center,
+})
+if context.LocalizationManager then context.LocalizationManager:Track(emptyText, "Text", "NoResults") end
 local footer = make("Frame", {
 Name = "Footer",
 Position = UDim2.new(0, 14, 1, -22),
 Size = UDim2.new(1, -28, 0, 16),
 BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 3,
 }, main)
-makeText(footer, "JustHub " .. tostring(Library.Info.Version), UDim2.new(0, 0, 0, 0), UDim2.new(0.6, 0, 1, 0), {
+local footerLeft = makeText(footer, "JustHub " .. tostring(Library.Info.Version), UDim2.new(0, 0, 0, 0), UDim2.new(0.65, 0, 1, 0), {
 TextSize = 9, ColorKey = "Color Dark Text",
 })
-makeText(footer, "READY", UDim2.new(1, -72, 0, 0), UDim2.new(0, 72, 1, 0), {
+local footerRight = makeText(footer, "READY", UDim2.new(1, -150, 0, 0), UDim2.new(0, 150, 1, 0), {
 TextSize = 9, ColorKey = "Color Theme", Font = Enum.Font.GothamBold, Align = Enum.TextXAlignment.Right,
 })
 local resizeHandle = make("TextButton", {
@@ -3406,6 +3769,9 @@ Scope = windowScope,
 Sidebar = sidebar,
 Content = content,
 SearchBox = searchBox,
+CommandButton = commandButton,
+EmptyState = emptyState,
+FooterStatus = footerRight,
 IsMaximized = false,
 IsMinimized = false,
 Locked = Library.Save.Locked == true,
@@ -3467,12 +3833,185 @@ tab.Button.BackgroundColor3 = Theme:Get(buttonKey)
 end
 tab.Label.TextColor3 = Theme:Get(active and "Color Text" or "Color Dark Text")
 Theme:UpdateBinding(tab.Label, "TextColor3", active and "Color Text" or "Color Dark Text")
+if active then footerRight.Text = tab.Name:upper() end
 if tab.Icon then
 tab.Icon.ImageColor3 = Theme:Get(active and "Color Text" or "Color Dark Text")
 Theme:UpdateBinding(tab.Icon, "ImageColor3", active and "Color Text" or "Color Dark Text")
 end
 end
 end
+local paletteOverlay = make("TextButton", {
+Name = "CommandPaletteOverlay",
+Size = UDim2.fromScale(1, 1),
+BackgroundColor3 = Color3.fromRGB(3, 7, 12),
+BackgroundTransparency = 0.32,
+BorderSizePixel = 0,
+Text = "",
+AutoButtonColor = false,
+Visible = false,
+ZIndex = 200,
+}, screen)
+local palettePanel = make("Frame", {
+Name = "CommandPalettePanel",
+AnchorPoint = Vector2.new(0.5, 0.5),
+Position = UDim2.fromScale(0.5, 0.43),
+Size = UDim2.new(0, 480, 0, 390),
+BackgroundColor3 = Theme:Get("Color Hub 2"),
+BorderSizePixel = 0,
+ZIndex = 201,
+}, paletteOverlay)
+bind(palettePanel, "BackgroundColor3", "Color Hub 2")
+corner(palettePanel, Tokens.Geometry.PopupRadius)
+border(palettePanel, 1)
+local paletteTop = make("Frame", {
+Size = UDim2.new(1, 0, 0, 72),
+BackgroundColor3 = Theme:Get("Color Hub 1"),
+BorderSizePixel = 0,
+ZIndex = 202,
+}, palettePanel)
+bind(paletteTop, "BackgroundColor3", "Color Hub 1")
+corner(paletteTop, Tokens.Geometry.PopupRadius)
+makeText(paletteTop, context.Localize("CommandPalette"), UDim2.new(0, 16, 0, 9), UDim2.new(1, -32, 0, 18), {
+Font = Enum.Font.GothamBold, TextSize = 13, ZIndex = 204,
+})
+local paletteSearch = make("TextBox", {
+Name = "CommandSearch",
+Position = UDim2.new(0, 14, 0, 34),
+Size = UDim2.new(1, -28, 0, 28),
+BackgroundColor3 = Theme:Get("Color Hub 2"),
+BorderSizePixel = 0,
+Text = "",
+PlaceholderText = context.Localize("CommandHint"),
+Font = Enum.Font.Gotham,
+TextSize = 11,
+TextColor3 = Theme:Get("Color Text"),
+PlaceholderColor3 = Theme:Get("Color Dark Text"),
+ClearTextOnFocus = false,
+TextXAlignment = Enum.TextXAlignment.Left,
+ZIndex = 204,
+}, paletteTop)
+bind(paletteSearch, "BackgroundColor3", "Color Hub 2")
+bind(paletteSearch, "TextColor3", "Color Text")
+bind(paletteSearch, "PlaceholderColor3", "Color Dark Text")
+corner(paletteSearch, 7)
+make("UIPadding", {PaddingLeft = UDim.new(0, 9), PaddingRight = UDim.new(0, 9)}, paletteSearch)
+local paletteList = make("ScrollingFrame", {
+Name = "CommandResults",
+Position = UDim2.new(0, 10, 0, 82),
+Size = UDim2.new(1, -20, 1, -94),
+BackgroundTransparency = 1,
+BorderSizePixel = 0,
+ScrollBarThickness = 3,
+AutomaticCanvasSize = Enum.AutomaticSize.Y,
+CanvasSize = UDim2.new(),
+ZIndex = 203,
+}, palettePanel)
+make("UIListLayout", {
+Padding = UDim.new(0, 5),
+SortOrder = Enum.SortOrder.LayoutOrder,
+}, paletteList)
+local paletteEmpty = makeText(paletteList, context.Localize("NoCommands"), UDim2.new(0, 8, 0, 0), UDim2.new(1, -16, 0, 34), {
+Font = Enum.Font.GothamMedium, TextSize = 11, ColorKey = "Color Dark Text", Align = Enum.TextXAlignment.Center,
+})
+if context.LocalizationManager then context.LocalizationManager:Track(paletteEmpty, "Text", "NoCommands") end
+local paletteRowsScope = windowScope:CreateScope("CommandPaletteRows")
+local function clearPaletteRows()
+paletteRowsScope:Destroy()
+paletteRowsScope = windowScope:CreateScope("CommandPaletteRows")
+end
+local function getCommands()
+local commands = {}
+for _, tab in ipairs(window.Tabs) do
+local currentTab = tab
+commands[#commands + 1] = {
+Title = "Open " .. currentTab.Name,
+Detail = "Navigate to page",
+Callback = function() selectTab(currentTab) end,
+}
+end
+commands[#commands + 1] = {Title = "Clear control search", Detail = "Reset the current filter", Callback = function() searchBox.Text = "" end}
+commands[#commands + 1] = {Title = window.Locked and "Unlock window" or "Lock window", Detail = "Enable or disable drag and resize", Callback = function() window:SetLocked(not window.Locked) end}
+commands[#commands + 1] = {Title = window.IsMaximized and "Restore window" or "Maximize window", Detail = "Change window size", Callback = function() maximizeButton:Activate() end}
+commands[#commands + 1] = {Title = window.IsMinimized and "Restore window" or "Minimize window", Detail = "Collapse or restore the interface", Callback = function() minimizeButton:Activate() end}
+commands[#commands + 1] = {Title = "Toggle chroma", Detail = "Animate registered accent colors", Callback = function() Library:ToggleChroma() end}
+for themeName in pairs(Theme.Themes) do
+local name = themeName
+commands[#commands + 1] = {
+Title = "Theme: " .. name,
+Detail = "Apply color system",
+Callback = function() Library:SetTheme(name) end,
+}
+end
+table.sort(commands, function(left, right) return left.Title:lower() < right.Title:lower() end)
+return commands
+end
+local function renderPalette()
+clearPaletteRows()
+local term = Util.Trim(paletteSearch.Text):lower()
+local matches = 0
+for _, command in ipairs(getCommands()) do
+if term == "" or command.Title:lower():find(term, 1, true) or command.Detail:lower():find(term, 1, true) then
+matches += 1
+local rowScope = paletteRowsScope:CreateScope("CommandRow:" .. command.Title)
+local row = make("TextButton", {
+Name = "CommandRow",
+Size = UDim2.new(1, -4, 0, 43),
+BackgroundColor3 = Theme:Get("Color Hub 1"),
+BorderSizePixel = 0,
+Text = "",
+AutoButtonColor = false,
+LayoutOrder = matches,
+ZIndex = 205,
+}, paletteList)
+rowScope:TrackInstance(row)
+bind(row, "BackgroundColor3", "Color Hub 1")
+corner(row, 8)
+local rowTitle = makeText(row, command.Title, UDim2.new(0, 12, 0, 4), UDim2.new(1, -24, 0, 18), {
+Font = Enum.Font.GothamSemibold, TextSize = 11, ZIndex = 207, Truncate = true,
+})
+local rowDetail = makeText(row, command.Detail, UDim2.new(0, 12, 0, 22), UDim2.new(1, -24, 0, 15), {
+Font = Enum.Font.Gotham, TextSize = 9, ColorKey = "Color Dark Text", ZIndex = 207, Truncate = true,
+})
+rowScope:Connect(row.MouseEnter, function()
+row.BackgroundColor3 = Theme:Get("Color Stroke")
+end)
+rowScope:Connect(row.MouseLeave, function()
+row.BackgroundColor3 = Theme:Get("Color Hub 1")
+end)
+rowScope:Connect(row.Activated, function()
+paletteOverlay.Visible = false
+paletteSearch:ReleaseFocus()
+local ok, err = Util.SafeCall("Command " .. command.Title, command.Callback)
+if not ok then Library:Notify({Title = "Command failed", Message = tostring(err), Duration = 4}) end
+end)
+end
+end
+paletteEmpty.Visible = matches == 0
+paletteEmpty.Size = UDim2.new(1, -16, 0, matches == 0 and 34 or 0)
+end
+function window:OpenCommandPalette()
+if not windowScope:IsAlive() then return false end
+paletteOverlay.Visible = true
+paletteSearch.Text = ""
+renderPalette()
+paletteSearch:CaptureFocus()
+return true
+end
+function window:CloseCommandPalette()
+if not paletteOverlay.Visible then return false end
+paletteOverlay.Visible = false
+paletteSearch:ReleaseFocus()
+return true
+end
+windowScope:Connect(commandButton.Activated, function() window:OpenCommandPalette() end)
+windowScope:Connect(paletteOverlay.Activated, function() window:CloseCommandPalette() end)
+windowScope:Connect(paletteSearch:GetPropertyChangedSignal("Text"), renderPalette)
+windowScope:Connect(paletteSearch.FocusLost, function(enterPressed)
+if enterPressed then
+local first = paletteList:FindFirstChild("CommandRow")
+if first and first:IsA("TextButton") then first:Activate() end
+end
+end)
 function window:SelectTab(tabName)
 for _, tab in ipairs(self.Tabs) do
 if tab == tabName or tab.Name == tabName then
@@ -3493,19 +4032,55 @@ return frame:GetAttribute("JustHubRoleHidden") == true
 end
 function window:ApplySearch()
 local term = Util.Trim(searchBox.Text):lower()
+searchClear.Visible = term ~= ""
+local firstMatch
+local matchCount = 0
 for _, tab in ipairs(self.Tabs) do
+local tabMatch = term ~= "" and tab.Name:lower():find(term, 1, true) ~= nil
+local tabVisibleCount = 0
 for _, section in ipairs(tab.Sections) do
+local sectionMatch = term ~= "" and section.Name:lower():find(term, 1, true) ~= nil
 local visibleCount = 0
 for _, child in ipairs(section.Controls) do
 if child.Parent then
 local searchable = child:GetAttribute("JustHubSearch") or child.Name
-local matches = term == "" or tostring(searchable):lower():find(term, 1, true) ~= nil
+local matches = term == "" or tabMatch or sectionMatch or tostring(searchable):lower():find(term, 1, true) ~= nil
 local visible = matches and not isRoleHidden(child)
 child.Visible = visible
-if visible then visibleCount += 1 end
+if visible then
+ visibleCount += 1
+ tabVisibleCount += 1
+ matchCount += 1
 end
 end
-section.Frame.Visible = term == "" or visibleCount > 0
+end
+section.Frame.Visible = term == "" or sectionMatch or visibleCount > 0
+if term ~= "" and (sectionMatch or visibleCount > 0) and not firstMatch then firstMatch = tab end
+end
+if term ~= "" and tabMatch and not firstMatch then
+ firstMatch = tab
+ tabVisibleCount += 1
+ matchCount += 1
+end
+if term == "" then
+for _, section in ipairs(tab.Sections) do section.Frame.Visible = true end
+end
+if term ~= "" and tabVisibleCount == 0 then
+ tab.Content.Visible = false
+end
+end
+if term ~= "" then
+if self._searchTab == nil then self._searchTab = self.ActiveTab end
+if firstMatch then selectTab(firstMatch) end
+emptyState.Visible = matchCount == 0
+footerRight.Text = tostring(matchCount) .. " MATCHES"
+else
+emptyState.Visible = false
+footerRight.Text = self.ActiveTab and self.ActiveTab.Name:upper() or context.Localize("Ready")
+if self._searchTab then
+local restore = self._searchTab
+self._searchTab = nil
+if restore and table.find(self.Tabs, restore) then selectTab(restore) end
 end
 end
 end
@@ -3624,15 +4199,23 @@ local frame = make("Frame", {
 Name = Util.SanitizeName(sectionName) .. "Section",
 Size = UDim2.new(1, -4, 0, 0),
 AutomaticSize = Enum.AutomaticSize.Y,
-BackgroundColor3 = Theme:Get("Color Hub 2"),
+BackgroundColor3 = Theme:Get("Color Hub 1"),
 BackgroundTransparency = 0, BorderSizePixel = 0,
 LayoutOrder = tab._sectionOrder, ZIndex = 3,
 }, page)
 sectionScope:TrackInstance(frame)
-bind(frame, "BackgroundColor3", "Color Hub 2")
+bind(frame, "BackgroundColor3", "Color Hub 1")
 corner(frame, Tokens.Geometry.CardRadius)
 border(frame)
-makeText(frame, sectionName, UDim2.new(0, 12, 0, 0), UDim2.new(1, -24, 0, 36), {
+local sectionAccent = make("Frame", {
+Position = UDim2.new(0, 0, 0, 11),
+Size = UDim2.new(0, 3, 0, 14),
+BackgroundColor3 = Theme:Get("Color Theme"),
+BorderSizePixel = 0,
+}, frame)
+bind(sectionAccent, "BackgroundColor3", "Color Theme")
+corner(sectionAccent, 2)
+makeText(frame, sectionName, UDim2.new(0, 14, 0, 0), UDim2.new(1, -26, 0, 36), {
 Font = Enum.Font.GothamBold, TextSize = 13,
 })
 local sectionContent = make("Frame", {
@@ -3695,6 +4278,7 @@ end
 tab.AddSection = tab.addSection
 if #self.Tabs == 1 then selectTab(tab) end
 if applyResponsive then applyResponsive() end
+if searchBox.Text ~= "" then window:ApplySearch() end
 return tab
 end
 window.AddTab = window.addTab
@@ -3715,26 +4299,61 @@ main.Size = UDim2.fromOffset(desiredW, desiredH)
 end
 local measured = currentSize()
 local currentWidth = measured.X > 0 and measured.X or width
-local compact = newViewport.X < 700 or currentWidth < 520
-local targetSide = compact and 116 or sideWidth
-sidebar.Size = UDim2.new(0, targetSide, 1, -24)
-content.Position = UDim2.new(0, targetSide + 28, 0, 12)
-content.Size = UDim2.new(1, -(targetSide + 42), 1, -24)
+local compact = newViewport.X < 760 or currentWidth < 590
+local mobile = newViewport.X < 520 or currentWidth < 390
+local targetSide = mobile and 54 or (compact and 76 or sideWidth)
+sidebar.Position = UDim2.new(0, 10, 0, 10)
+sidebar.Size = UDim2.new(0, targetSide, 1, -20)
+content.Position = UDim2.new(0, targetSide + 20, 0, 10)
+content.Size = UDim2.new(1, -(targetSide + 30), 1, -20)
 sidebarSubtitle.Visible = not compact
 playerCard.Visible = not compact
-tabList.Position = UDim2.new(0, 8, 0, compact and 64 or 118)
-tabList.Size = UDim2.new(1, -16, 1, compact and -76 or -130)
-sidebarTitle.Text = compact and "JH" or "JUSTHUB"
+tabList.Position = UDim2.new(0, mobile and 4 or 7, 0, compact and 56 or 118)
+tabList.Size = UDim2.new(1, mobile and -8 or -14, 1, compact and -68 or -130)
+sidebarTitle.Text = mobile and "J" or (compact and "JH" or "JUSTHUB")
+sidebarTitle.TextXAlignment = compact and Enum.TextXAlignment.Center or Enum.TextXAlignment.Left
+sidebarTitle.Position = compact and UDim2.new(0, 0, 0, 14) or UDim2.new(0, 14, 0, 14)
+sidebarTitle.Size = compact and UDim2.new(1, 0, 0, 24) or UDim2.new(1, -28, 0, 24)
+headerButtons.Size = UDim2.new(0, mobile and 150 or (compact and 160 or 178), 0, 30)
+for _, child in ipairs(headerButtons:GetChildren()) do
+if child:IsA("TextButton") then
+child.Size = UDim2.new(0, mobile and 24 or 28, 0, mobile and 24 or 28)
+end
+end
+maximizeButton.Visible = not mobile
+lockButton.Visible = not mobile
+commandButton.Visible = true
+subtitle.Visible = not compact
+brandMark.Visible = not compact
+if compact then
+ title.Position = UDim2.new(0, brandMark.Visible and 58 or 14, 0, 9)
+ title.Size = UDim2.new(1, -(mobile and 184 or 202), 0, 23)
+else
+ title.Position = UDim2.new(0, 58, 0, 8)
+ title.Size = UDim2.new(1, -248, 0, 23)
+end
 for _, tab in ipairs(window.Tabs) do
 if tab.Icon then
-tab.Label.Visible = not compact
-tab.Icon.Position = compact and UDim2.new(0.5, -8, 0.5, -8) or UDim2.new(0, 14, 0.5, -8)
+ tab.Label.Visible = not compact
+ tab.Icon.Position = compact and UDim2.new(0.5, -8, 0.5, -8) or UDim2.new(0, 14, 0.5, -8)
 else
-tab.Label.Visible = true
-tab.Label.TextXAlignment = compact and Enum.TextXAlignment.Center or Enum.TextXAlignment.Left
-tab.Label.Position = compact and UDim2.new(0, 4, 0, 0) or UDim2.new(0, 15, 0, 0)
-tab.Label.Size = compact and UDim2.new(1, -8, 1, 0) or UDim2.new(1, -23, 1, 0)
+ tab.Label.Visible = true
+ tab.Label.TextXAlignment = compact and Enum.TextXAlignment.Center or Enum.TextXAlignment.Left
+ tab.Label.Position = compact and UDim2.new(0, 2, 0, 0) or UDim2.new(0, 15, 0, 0)
+ tab.Label.Size = compact and UDim2.new(1, -4, 1, 0) or UDim2.new(1, -23, 1, 0)
 end
+if compact and not tab.Icon then
+ tab.Label.Text = tab.Name:sub(1, 1):upper()
+ tab.Label.Font = Enum.Font.GothamBold
+ tab.Label.TextSize = 13
+else
+ tab.Label.Text = tab.Name
+ tab.Label.Font = Enum.Font.GothamMedium
+ tab.Label.TextSize = 11
+end
+end
+if palettePanel then
+palettePanel.Size = UDim2.new(0, math.max(260, math.min(480, newViewport.X - (mobile and 28 or 80))), 0, math.min(390, newViewport.Y - 48))
 end
 clampPosition()
 end
@@ -3755,6 +4374,46 @@ end)
 bindViewport(workspace.CurrentCamera)
 windowScope:Connect(searchBox:GetPropertyChangedSignal("Text"), function()
 window:ApplySearch()
+end)
+windowScope:Connect(searchClear.Activated, function()
+searchBox.Text = ""
+searchBox:ReleaseFocus()
+end)
+windowScope:Connect(UserInputService.InputBegan, function(input, processed)
+local key = input.KeyCode
+local controlDown = UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) or UserInputService:IsKeyDown(Enum.KeyCode.RightControl)
+local focused = UserInputService:GetFocusedTextBox()
+if key == Enum.KeyCode.Escape and paletteOverlay.Visible then
+window:CloseCommandPalette()
+return
+end
+if processed then return end
+if key == Enum.KeyCode.Escape then
+if paletteOverlay.Visible then
+ window:CloseCommandPalette()
+elseif searchBox:IsFocused() then
+ searchBox:ReleaseFocus()
+elseif searchBox.Text ~= "" then
+ searchBox.Text = ""
+end
+return
+end
+if controlDown and key == Enum.KeyCode.K then
+window:OpenCommandPalette()
+return
+end
+if not focused and key == Enum.KeyCode.Slash then
+searchBox:CaptureFocus()
+return
+end
+if not focused and controlDown and key == Enum.KeyCode.Z then
+Library:Undo()
+return
+end
+if not focused and controlDown and key == Enum.KeyCode.Y then
+Library:Redo()
+return
+end
 end)
 local dragInput, dragStart, startPosition
 local resizeInput, resizeStart, resizeSize
@@ -3864,10 +4523,11 @@ resizeInput = nil
 end
 resizeHandle.Visible = not self.Locked and not self.IsMaximized and not self.IsMinimized
 Library.Save.Locked = self.Locked
-lockButton.Text = self.Locked and "L" or "U"
+lockButton.Text = self.Locked and "●" or "⌑"
 local key = self.Locked and "Color Theme" or "Color Hub 2"
 lockButton.BackgroundColor3 = Theme:Get(key)
 Theme:UpdateBinding(lockButton, "BackgroundColor3", key)
+return self.Locked
 end
 windowScope:Connect(lockButton.Activated, function()
 window:SetLocked(not window.Locked)
@@ -3960,6 +4620,7 @@ return false
 end
 function window:Hide()
 if self.ScreenGui and self.ScreenGui.Parent then
+self:CloseCommandPalette()
 self.ScreenGui.Enabled = false
 dragInput = nil
 resizeInput = nil
@@ -3979,9 +4640,17 @@ return self.ScreenGui ~= nil and self.ScreenGui.Parent ~= nil and self.ScreenGui
 end
 function window:SetTitle(newTitle)
 title.Text = tostring(newTitle or "JustHub")
+brandGlyph.Text = tostring(newTitle or "JH"):sub(1, 1):upper()
 end
 function window:SetSubtitle(newSubtitle)
 subtitle.Text = tostring(newSubtitle or "")
+end
+function window:SetStatus(status)
+footerRight.Text = tostring(status or context.Localize("Ready")):upper()
+return true
+end
+function window:GetActiveTab()
+return self.ActiveTab and self.ActiveTab.Name or nil
 end
 function window:SetSize(newWidth, newHeight)
 local current = getViewport()
@@ -4260,8 +4929,8 @@ Version = "2.1.0",
 SchemaVersion = Modules.ConfigManager.SchemaVersion,
 }
 JustHub.Save = {
-UISize = {760, 520},
-TabSize = 168,
+UISize = {860, 580},
+TabSize = 184,
 Theme = "Darker",
 Locked = false,
 Transparency = 0,
@@ -4320,7 +4989,7 @@ Kit = Kit,
 })
 local function collectSaveMeta()
 local meta = {
-UISize = type(JustHub.Save.UISize) == "table" and {JustHub.Save.UISize[1], JustHub.Save.UISize[2]} or {760, 520},
+UISize = type(JustHub.Save.UISize) == "table" and {JustHub.Save.UISize[1], JustHub.Save.UISize[2]} or {860, 580},
 TabSize = JustHub.Save.TabSize,
 Theme = JustHub.Save.Theme,
 Locked = JustHub.Save.Locked,
@@ -4360,7 +5029,7 @@ local function copySize(size)
 if type(size) ~= "table" then return nil end
 return {size[1], size[2]}
 end
-JustHub.Save.UISize = copySize(JustHub.Save.UISize) or {760, 520}
+JustHub.Save.UISize = copySize(JustHub.Save.UISize) or {860, 580}
 if type(meta.Theme) == "string" then
 if meta.Theme == "Custom" and JustHub._customTheme then
 JustHub:UpdateTheme(JustHub._customTheme)
@@ -4664,26 +5333,48 @@ JustHub._transparencyTargets = setmetatable({}, {__mode = "k"})
 function JustHub:RegisterTransparency(instance, baseValue, property)
 if typeof(instance) ~= "Instance" then return false, "RegisterTransparency expects an Instance" end
 property = property or "BackgroundTransparency"
-if property ~= "BackgroundTransparency" and property ~= "Transparency" then
-return false, "Transparency property must be BackgroundTransparency or Transparency"
+local valid = false
+if property == "BackgroundTransparency" then
+valid = instance:IsA("GuiObject")
+elseif property == "TextTransparency" or property == "TextStrokeTransparency" then
+valid = instance:IsA("TextLabel") or instance:IsA("TextButton") or instance:IsA("TextBox")
+elseif property == "ImageTransparency" then
+valid = instance:IsA("ImageLabel") or instance:IsA("ImageButton")
+elseif property == "Transparency" then
+valid = instance:IsA("UIStroke")
+elseif property == "GroupTransparency" then
+valid = instance:IsA("CanvasGroup")
 end
-if property == "BackgroundTransparency" and not instance:IsA("GuiObject") then
-return false, "BackgroundTransparency requires a GuiObject"
-end
-if property == "Transparency" and not (instance:IsA("UIStroke") or instance:IsA("ImageLabel") or instance:IsA("ImageButton")) then
-return false, "Transparency requires a UIStroke or Image"
-end
+if not valid then return false, "The selected transparency property is not supported by this instance" end
 local base = Util.ClampNumber(baseValue, 0, 1, 0)
-self._transparencyTargets[instance] = {Property = property, Base = base}
+local record = self._transparencyTargets[instance]
+if not record then
+record = {}
+self._transparencyTargets[instance] = record
+end
+record[property] = base
 pcall(function() instance[property] = math.clamp(base + self.Save.Transparency, 0, 1) end)
 return true
 end
-function JustHub:UnregisterTransparency(instance)
+function JustHub:UnregisterTransparency(instance, property)
+local function restore(target, record, selected)
+if not target or type(record) ~= "table" then return end
+for property, base in pairs(record) do
+if not selected or selected == property then
+pcall(function() target[property] = base end)
+record[property] = nil
+end
+end
+end
 if instance == nil then
+for target, record in pairs(self._transparencyTargets) do restore(target, record) end
 table.clear(self._transparencyTargets)
 return true
 end
-self._transparencyTargets[instance] = nil
+local record = self._transparencyTargets[instance]
+if not record then return true end
+restore(instance, record, property)
+if not next(record) then self._transparencyTargets[instance] = nil end
 return true
 end
 function JustHub:SetTransparency(value)
@@ -4697,25 +5388,46 @@ for instance, record in pairs(self._transparencyTargets) do
 if not instance.Parent then
 self._transparencyTargets[instance] = nil
 else
-pcall(function() instance[record.Property] = math.clamp(record.Base + number, 0, 1) end)
+for property, base in pairs(record) do
+pcall(function() instance[property] = math.clamp(base + number, 0, 1) end)
+end
 end
 end
 if self.ScreenGui and self.ScreenGui.Parent then
 for _, descendant in ipairs(self.ScreenGui:GetDescendants()) do
+local properties = {}
 if descendant:IsA("GuiObject") then
-local base = descendant:GetAttribute("JustHubBaseTransparency")
-if base == nil then
-base = descendant.BackgroundTransparency
-descendant:SetAttribute("JustHubBaseTransparency", base)
+properties[#properties + 1] = "BackgroundTransparency"
 end
-pcall(function() descendant.BackgroundTransparency = math.clamp(base + number, 0, 1) end)
-elseif descendant:IsA("UIStroke") then
-local base = descendant:GetAttribute("JustHubBaseTransparency")
-if base == nil then
-base = descendant.Transparency
-descendant:SetAttribute("JustHubBaseTransparency", base)
+if descendant:IsA("TextLabel") or descendant:IsA("TextButton") or descendant:IsA("TextBox") then
+properties[#properties + 1] = "TextTransparency"
+properties[#properties + 1] = "TextStrokeTransparency"
 end
-pcall(function() descendant.Transparency = math.clamp(base + number, 0, 1) end)
+if descendant:IsA("ImageLabel") or descendant:IsA("ImageButton") then
+properties[#properties + 1] = "ImageTransparency"
+end
+if descendant:IsA("UIStroke") then
+properties[#properties + 1] = "Transparency"
+end
+if descendant:IsA("CanvasGroup") then
+properties[#properties + 1] = "GroupTransparency"
+end
+for _, property in ipairs(properties) do
+local registered = self._transparencyTargets[descendant]
+if not (registered and registered[property] ~= nil) then
+local attribute = "JustHubBase_" .. property
+local base = descendant:GetAttribute(attribute)
+if base == nil then
+local readOk, current = pcall(function() return descendant[property] end)
+if readOk then
+base = current
+pcall(function() descendant:SetAttribute(attribute, base) end)
+end
+end
+if type(base) == "number" then
+pcall(function() descendant[property] = math.clamp(base + number, 0, 1) end)
+end
+end
 end
 end
 end
@@ -4931,6 +5643,7 @@ Permissions:Destroy()
 RootScope:Destroy()
 Localization:Destroy()
 table.clear(self._roleFrames)
+self:UnregisterTransparency()
 self.ToggleKey = nil
 table.clear(self.ControlRegistry)
 table.clear(self.ControlAliases)
