@@ -1900,6 +1900,26 @@ frame:SetAttribute("JustHubSearch", tostring(title):lower())
 table.insert(section.Controls, frame)
 return frame
 end
+local function attachInlineDescription(frame, options, baseHeight)
+if type(options) ~= "table" or type(options.Description) ~= "string" or options.Description == "" then
+return frame
+end
+local description = options.Description
+local height = tonumber(baseHeight) or frame.Size.Y.Offset
+local extra = 18
+frame.Size = UDim2.new(frame.Size.X.Scale, frame.Size.X.Offset, frame.Size.Y.Scale, height + extra)
+local label = textLabel(frame, description, UDim2.new(0, 13, 0, height + 1), UDim2.new(1, -26, 0, 15), {
+Font = Enum.Font.Gotham,
+TextSize = Util.ClampNumber(options.DescriptionSize, 8, 11, 9),
+ColorKey = options.DescriptionColorKey or "Color Dark Text",
+Truncate = options.DescriptionWrapped ~= true,
+Wrapped = options.DescriptionWrapped == true,
+YAlign = Enum.TextYAlignment.Center,
+})
+label.Name = "InlineDescription"
+label:SetAttribute("JustHubDescription", true)
+return frame
+end
 local function resolveControlId(section, title, options)
 local explicit = options and (options.Flag or options.Id)
 if type(explicit) == "string" and explicit ~= "" then
@@ -1987,6 +2007,7 @@ local title = tostring(options.Name or "Toggle")
 local default = options.Default == true
 local callback = type(options.Callback) == "function" and options.Callback or nil
 local frame = makeCard(self, title, Tokens.Controls.Toggle)
+attachInlineDescription(frame, options, Tokens.Controls.Toggle)
 local scope = newControlScope(self, frame, title)
 applyRole(frame, options)
 textLabel(frame, title, UDim2.new(0, 14, 0, 0), UDim2.new(1, -94, 1, 0), {
@@ -2068,6 +2089,7 @@ return precision == 0 and tostring(math.floor(value + 0.5)) or string.format("%.
 end
 default = snap(default)
 local frame = makeCard(self, title, Tokens.Controls.Slider)
+attachInlineDescription(frame, options, Tokens.Controls.Slider)
 local scope = newControlScope(self, frame, title)
 applyRole(frame, options)
 textLabel(frame, title, UDim2.new(0, 14, 0, 5), UDim2.new(0.68, -14, 0, 20), {
@@ -2198,39 +2220,130 @@ return frame, handle
 end
 function Methods:addLabel(options)
 options = type(options) == "string" and {Text = options} or (type(options) == "table" and options or {})
-local title = tostring(options.Text or options.Name or "Label")
+local title = tostring(options.Title or options.Name or "")
+local bodyText = tostring(options.Description or options.Text or "")
+local variant = tostring(options.Variant or options.Type or "Default"):lower()
 local alignment = tostring(options.Align or "Left")
-local frame = make("Frame", {
+local isCard = title ~= "" or options.Description ~= nil or options.Variant ~= nil or options.Type ~= nil
+local frame
+local label
+local heading
+local badgeLabel
+local scope
+if isCard then
+frame = make("Frame", {
+Name = "LabelInfoControl",
+Size = UDim2.new(1, -2, 0, 0),
+AutomaticSize = Enum.AutomaticSize.Y,
+BackgroundColor3 = Theme:Get("Color Hub 2"),
+BackgroundTransparency = 0,
+BorderSizePixel = 0,
+LayoutOrder = nextOrder(self),
+}, self.Content)
+bind(frame, "BackgroundColor3", "Color Hub 2")
+rounded(frame, Tokens.Geometry.ControlRadius)
+stroke(frame, "Color Stroke", 1)
+local accentColor = Theme:Get("Color Theme")
+if variant == "success" or variant == "update" then
+accentColor = Color3.fromRGB(76, 210, 145)
+elseif variant == "warning" then
+accentColor = Color3.fromRGB(245, 185, 75)
+elseif variant == "error" or variant == "danger" then
+accentColor = Color3.fromRGB(245, 91, 105)
+elseif variant == "info" then
+accentColor = Color3.fromRGB(83, 165, 245)
+end
+local accent = make("Frame", {
+Name = "Accent",
+Position = UDim2.new(0, 0, 0, 10),
+Size = UDim2.new(0, 3, 1, -20),
+BackgroundColor3 = accentColor,
+BorderSizePixel = 0,
+}, frame)
+rounded(accent, 2)
+local content = make("Frame", {
+Position = UDim2.new(0, 14, 0, 10),
+Size = UDim2.new(1, -26, 0, 0),
+AutomaticSize = Enum.AutomaticSize.Y,
+BackgroundTransparency = 1,
+}, frame)
+make("UIListLayout", {Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder}, content)
+if title ~= "" then
+local titleRow = make("Frame", {
+Size = UDim2.new(1, 0, 0, 20),
+BackgroundTransparency = 1,
+LayoutOrder = 1,
+}, content)
+heading = textLabel(titleRow, title, UDim2.new(), UDim2.new(1, options.Badge and -74 or 0, 1, 0), {
+Font = Enum.Font.GothamBold,
+TextSize = Util.ClampNumber(options.TitleSize, 10, 24, 13),
+})
+if type(options.Badge) == "string" and options.Badge ~= "" then
+badgeLabel = textLabel(titleRow, options.Badge:upper(), UDim2.new(1, -70, 0, 2), UDim2.new(0, 70, 0, 16), {
+Font = Enum.Font.GothamBold,
+TextSize = 8,
+Align = Enum.TextXAlignment.Right,
+})
+badgeLabel.TextColor3 = accentColor
+end
+end
+label = textLabel(content, bodyText, UDim2.new(), UDim2.new(1, 0, 0, 0), {
+Font = Enum.Font.Gotham,
+TextSize = Util.ClampNumber(options.TextSize, 9, 18, 11),
+ColorKey = options.ColorKey or "Color Dark Text",
+Wrapped = true,
+YAlign = Enum.TextYAlignment.Top,
+})
+label.AutomaticSize = Enum.AutomaticSize.Y
+label.LayoutOrder = 2
+label.TextYAlignment = Enum.TextYAlignment.Top
+label.TextWrapped = true
+else
+frame = make("Frame", {
 Name = "LabelControl",
 Size = UDim2.new(1, -4, 0, Util.ClampNumber(options.Height, 12, 400, Tokens.Controls.Label)),
-BackgroundTransparency = 1, BorderSizePixel = 0,
+BackgroundTransparency = 1,
+BorderSizePixel = 0,
 LayoutOrder = nextOrder(self),
 }, self.Content)
 local xAlignment = Enum.TextXAlignment.Left
 if alignment == "Center" then xAlignment = Enum.TextXAlignment.Center end
 if alignment == "Right" then xAlignment = Enum.TextXAlignment.Right end
-local colorKey = (type(options.ColorKey) == "string" and Theme:Get(options.ColorKey) ~= nil) and options.ColorKey or "Color Text"
-local label = textLabel(frame, title, UDim2.new(0, 8, 0, 0), UDim2.new(1, -16, 1, 0), {
-Align = xAlignment, Wrapped = true,
-ColorKey = colorKey,
+label = textLabel(frame, bodyText, UDim2.new(0, 8, 0, 0), UDim2.new(1, -16, 1, 0), {
+Align = xAlignment,
+Wrapped = true,
+ColorKey = (type(options.ColorKey) == "string" and Theme:Get(options.ColorKey) ~= nil) and options.ColorKey or "Color Text",
 TextSize = Util.ClampNumber(options.TextSize, 6, 48, 12),
 })
-frame:SetAttribute("JustHubSearch", title:lower())
+end
+frame:SetAttribute("JustHubSearch", (title .. " " .. bodyText .. " " .. tostring(options.Badge or "")):lower())
 table.insert(self.Controls, frame)
-local scope = newControlScope(self, frame, "Label")
+scope = newControlScope(self, frame, title ~= "" and title or bodyText)
 applyRole(frame, options)
 refreshSearch()
 return {
 Frame = frame,
 SetText = function(_, newText)
 if not scope:IsAlive() then return false end
-local text = tostring(newText or "")
-label.Text = text
-frame:SetAttribute("JustHubSearch", text:lower())
+bodyText = tostring(newText or "")
+label.Text = bodyText
+frame:SetAttribute("JustHubSearch", (tostring(heading and heading.Text or "") .. " " .. bodyText):lower())
 refreshSearch()
 return true
 end,
 GetText = function() return label.Text end,
+SetTitle = function(_, newTitle)
+if not scope:IsAlive() or not heading then return false end
+heading.Text = tostring(newTitle or "")
+frame:SetAttribute("JustHubSearch", (heading.Text .. " " .. label.Text):lower())
+refreshSearch()
+return true
+end,
+SetBadge = function(_, newBadge)
+if not scope:IsAlive() or not badgeLabel then return false end
+badgeLabel.Text = tostring(newBadge or ""):upper()
+return true
+end,
 Destroy = function() scope:Destroy() end,
 }
 end
@@ -2240,6 +2353,7 @@ local title = tostring(options.Name or "Text input")
 local default = type(options.Default) == "string" and options.Default or ""
 local callback = type(options.Callback) == "function" and options.Callback or nil
 local frame = makeCard(self, title, Tokens.Controls.TextBox)
+attachInlineDescription(frame, options, Tokens.Controls.TextBox)
 local scope = newControlScope(self, frame, title)
 applyRole(frame, options)
 textLabel(frame, title, UDim2.new(0, 12, 0, 0), UDim2.new(0.38, -12, 1, 0), {
@@ -2700,6 +2814,7 @@ local title = tostring(options.Name or "Color")
 local default = typeof(options.Default) == "Color3" and options.Default or Color3.fromRGB(80, 200, 160)
 local callback = type(options.Callback) == "function" and options.Callback or nil
 local frame = makeCard(self, title, Tokens.Controls.ColorPicker)
+attachInlineDescription(frame, options, Tokens.Controls.ColorPicker)
 local scope = newControlScope(self, frame, title)
 applyRole(frame, options)
 textLabel(frame, title, UDim2.new(0, 12, 0, 4), UDim2.new(0.6, -12, 0, 22), {
@@ -2837,6 +2952,7 @@ local title = tostring(options.Name or "Script editor")
 local default = type(options.Default) == "string" and options.Default or ""
 local callback = type(options.Callback) == "function" and options.Callback or nil
 local frame = makeCard(self, title, Tokens.Controls.ScriptBox)
+attachInlineDescription(frame, options, Tokens.Controls.ScriptBox)
 local scope = newControlScope(self, frame, title)
 applyRole(frame, options)
 textLabel(frame, title, UDim2.new(0, 12, 0, 5), UDim2.new(1, -24, 0, 20), {
@@ -2890,6 +3006,7 @@ default = normalizeKeyName(default) or "RightShift"
 local callback = type(options.Callback) == "function" and options.Callback or nil
 local changedCallback = type(options.ChangedCallback) == "function" and options.ChangedCallback or nil
 local frame = makeCard(self, title, Tokens.Controls.Bind)
+attachInlineDescription(frame, options, Tokens.Controls.Bind)
 local scope = newControlScope(self, frame, title)
 applyRole(frame, options)
 textLabel(frame, title, UDim2.new(0, 12, 0, 0), UDim2.new(0.55, -12, 1, 0), {
@@ -2974,6 +3091,7 @@ local callback = type(options.Callback) == "function" and options.Callback or fu
 local cooldown = Util.ClampNumber(options.Cooldown, 0, 60, 0)
 local lastActivated = -math.huge
 local frame = makeCard(self, title, Tokens.Controls.Button)
+attachInlineDescription(frame, options, Tokens.Controls.Button)
 local scope = newControlScope(self, frame, title)
 applyRole(frame, options)
 textLabel(frame, title, UDim2.new(0, 12, 0, 0), UDim2.new(0.56, -12, 1, 0), {
@@ -3030,6 +3148,7 @@ end
 function Methods:addConfigManager()
 local title = "Configuration profiles"
 local frame = makeCard(self, title, Tokens.Controls.ConfigManager, "ConfigManagerControl")
+attachInlineDescription(frame, options, Tokens.Controls.ConfigManager)
 local scope = newControlScope(self, frame, title)
 frame:SetAttribute("JustHubSearch", "configuration profiles config save load delete")
 local input = make("TextBox", {
@@ -3289,6 +3408,7 @@ if not finiteNumber(default) then default = minimum end
 default = math.clamp(default, minimum, maximum)
 local callback = type(options.Callback) == "function" and options.Callback or nil
 local frame = makeCard(self, title, Tokens.Controls.Progress or 72, "ProgressControl")
+if not options.Description then attachInlineDescription(frame, options, Tokens.Controls.Progress or 72) end
 local scope = newControlScope(self, frame, title)
 applyRole(frame, options)
 textLabel(frame, title, UDim2.new(0, 13, 0, 5), UDim2.new(0.72, -13, 0, 20), {
@@ -3343,6 +3463,7 @@ local title = tostring(options.Name or "System status")
 local default = options.Default == nil and "Ready" or tostring(options.Default)
 local callback = type(options.Callback) == "function" and options.Callback or nil
 local frame = makeCard(self, title, Tokens.Controls.Status or 48, "StatusControl")
+attachInlineDescription(frame, options, Tokens.Controls.Status or 48)
 local scope = newControlScope(self, frame, title)
 applyRole(frame, options)
 local dot = make("Frame", {
@@ -5285,7 +5406,9 @@ pcall(previousInstance.Destroy, previousInstance)
 end
 JustHub.Info = {
 Name = "JustHub",
-Version = "2.3.0",
+Developer = "Lilith-VnK",
+Creator = "Lilith-VnK",
+Version = "2.3.2",
 SchemaVersion = Modules.ConfigManager.SchemaVersion,
 }
 JustHub.Save = {
