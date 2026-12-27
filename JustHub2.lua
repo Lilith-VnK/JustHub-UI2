@@ -3423,23 +3423,110 @@ local makeText = Kit.text
 local function border(object, thickness)
 return Kit.stroke(object, "Color Stroke", thickness)
 end
-local function makeHeaderButton(parent, name, glyph, colorKey, order)
+local function makeHeaderButton(parent, name, iconType, colorKey, order)
 local button = make("TextButton", {
 Name = name,
-Text = glyph,
-Size = UDim2.new(0, 28, 0, 28),
+Text = "",
+Size = UDim2.fromOffset(32, 32),
 LayoutOrder = order,
 BackgroundColor3 = Theme:Get(colorKey or "Color Hub 1"),
-BackgroundTransparency = 0, BorderSizePixel = 0,
+BackgroundTransparency = 0.08,
+BorderSizePixel = 0,
 AutoButtonColor = false,
-Font = Enum.Font.GothamBold, TextSize = 13,
-TextColor3 = Theme:Get("Color Text"),
 ZIndex = 5,
 }, parent)
 bind(button, "BackgroundColor3", colorKey or "Color Hub 1")
-bind(button, "TextColor3", "Color Text")
-corner(button, 7)
-border(button)
+corner(button, 10)
+border(button, 1)
+local function line(x, y, width, height, rotation)
+local item = make("Frame", {
+AnchorPoint = Vector2.new(0.5, 0.5),
+Position = UDim2.new(0.5, x, 0.5, y),
+Size = UDim2.fromOffset(width, height),
+BackgroundColor3 = Theme:Get("Color Text"),
+BorderSizePixel = 0,
+Rotation = rotation or 0,
+ZIndex = 7,
+}, button)
+corner(item, 2)
+bind(item, "BackgroundColor3", "Color Text")
+return item
+end
+local function outlinedBox(sizeX, sizeY, radius)
+local item = make("Frame", {
+AnchorPoint = Vector2.new(0.5, 0.5),
+Position = UDim2.fromScale(0.5, 0.5),
+Size = UDim2.fromOffset(sizeX, sizeY),
+BackgroundTransparency = 1,
+BorderSizePixel = 0,
+ZIndex = 7,
+}, button)
+corner(item, radius or 3)
+local stroke = make("UIStroke", {
+Color = Theme:Get("Color Text"),
+Thickness = 1.5,
+}, item)
+Theme:Bind(stroke, "Color", "Color Text")
+return item
+end
+if iconType == "command" then
+local icon = make("ImageLabel", {
+Name = "HeaderIcon",
+AnchorPoint = Vector2.new(0.5, 0.5),
+Position = UDim2.fromScale(0.5, 0.5),
+Size = UDim2.fromOffset(17, 17),
+BackgroundTransparency = 1,
+Image = Library.Icons.command or "rbxassetid://10709811365",
+ImageColor3 = Theme:Get("Color Text"),
+ZIndex = 7,
+}, button)
+Theme:Bind(icon, "ImageColor3", "Color Text")
+elseif iconType == "minimize" then
+line(0, 1, 13, 2, 0)
+elseif iconType == "maximize" then
+outlinedBox(13, 13, 3)
+elseif iconType == "lock" then
+local shackle = make("Frame", {
+AnchorPoint = Vector2.new(0.5, 0.5),
+Position = UDim2.new(0.5, 0, 0.5, -4),
+Size = UDim2.fromOffset(12, 12),
+BackgroundTransparency = 1,
+BorderSizePixel = 0,
+ZIndex = 7,
+}, button)
+corner(shackle, 6)
+local shackleStroke = make("UIStroke", {Color = Theme:Get("Color Text"), Thickness = 1.5}, shackle)
+Theme:Bind(shackleStroke, "Color", "Color Text")
+local body = make("Frame", {
+AnchorPoint = Vector2.new(0.5, 0.5),
+Position = UDim2.new(0.5, 0, 0.5, 4),
+Size = UDim2.fromOffset(15, 11),
+BackgroundColor3 = Theme:Get("Color Text"),
+BorderSizePixel = 0,
+ZIndex = 8,
+}, button)
+corner(body, 3)
+bind(body, "BackgroundColor3", "Color Text")
+local keyhole = make("Frame", {
+AnchorPoint = Vector2.new(0.5, 0.5),
+Position = UDim2.fromScale(0.5, 0.42),
+Size = UDim2.fromOffset(2, 4),
+BackgroundColor3 = Theme:Get("Color Hub 1"),
+BorderSizePixel = 0,
+ZIndex = 9,
+}, body)
+corner(keyhole, 1)
+elseif iconType == "collapse" then
+line(0, 0, 13, 1.8, 45)
+line(0, 0, 13, 1.8, -45)
+end
+button:SetAttribute("JustHubTooltip", ({
+command = "Command palette",
+minimize = "Minimize window",
+maximize = "Maximize or restore",
+lock = "Lock window movement",
+collapse = "Minimize to floating button",
+})[iconType] or name)
 return button
 end
 local function getViewport()
@@ -3568,43 +3655,107 @@ BorderSizePixel = 0,
 ZIndex = 4,
 }, header)
 bind(headerAccent, "BackgroundColor3", "Color Theme")
+local brandGlow = make("Frame", {
+Name = "BrandGlow",
+Position = UDim2.new(0, 14, 0.5, -20),
+Size = UDim2.fromOffset(40, 40),
+BackgroundColor3 = Theme:Get("Color Theme"),
+BackgroundTransparency = 0.84,
+BorderSizePixel = 0,
+ZIndex = 3,
+}, header)
+rounded(brandGlow, 13)
+bind(brandGlow, "BackgroundColor3", "Color Theme")
 local brandMark = make("Frame", {
 Name = "BrandMark",
-Position = UDim2.new(0, 16, 0.5, -16),
-Size = UDim2.new(0, 32, 0, 32),
+Position = UDim2.new(0, 17, 0.5, -17),
+Size = UDim2.fromOffset(34, 34),
 BackgroundColor3 = Theme:Get("Color Theme"),
 BorderSizePixel = 0,
 ZIndex = 4,
 }, header)
-rounded(brandMark, 10)
+rounded(brandMark, 11)
+bind(brandMark, "BackgroundColor3", "Color Theme")
 local brandGlyph = makeText(brandMark, "J", UDim2.new(), UDim2.new(1, 0, 1, 0), {
-Font = Enum.Font.GothamBlack, TextSize = 18, ColorKey = "Color Hub 1", Align = Enum.TextXAlignment.Center, ZIndex = 5,
+Font = Enum.Font.GothamBlack, TextSize = 19, ColorKey = "Color Hub 1", Align = Enum.TextXAlignment.Center, ZIndex = 5,
 })
-local title = makeText(header, options.Name or "JustHub", UDim2.new(0, 58, 0, 8), UDim2.new(1, -248, 0, 23), {
-Font = Enum.Font.GothamBold, TextSize = 18, Truncate = true,
+local title = makeText(header, options.Name or "JustHub", UDim2.new(0, 64, 0, 7), UDim2.new(1, -246, 0, 25), {
+Font = Enum.Font.GothamBold, TextSize = 17, Truncate = true,
 })
-local subtitle = makeText(header, tostring(options.Subtitle or options.SubTitle or "CONTROL CENTER  /  MODULAR WORKSPACE"), UDim2.new(0, 59, 0, 34), UDim2.new(1, -248, 0, 15), {
-Font = Enum.Font.GothamMedium, TextSize = 9, ColorKey = "Color Dark Text", Truncate = true,
+local subtitle = makeText(header, tostring(options.Subtitle or options.SubTitle or "CONTROL CENTER  /  MODULAR WORKSPACE"), UDim2.new(0, 65, 0, 34), UDim2.new(1, -246, 0, 14), {
+Font = Enum.Font.GothamMedium, TextSize = 8, ColorKey = "Color Dark Text", Truncate = true,
 })
 local headerButtons = make("Frame", {
 Name = "HeaderActions",
 AnchorPoint = Vector2.new(1, 0.5),
 Position = UDim2.new(1, -14, 0.5, 0),
-Size = UDim2.new(0, 178, 0, 30),
-BackgroundTransparency = 1, ZIndex = 4,
+Size = UDim2.fromOffset(190, 42),
+BackgroundColor3 = Theme:Get("Color Hub 2"),
+BackgroundTransparency = 0.12,
+BorderSizePixel = 0,
+ZIndex = 4,
 }, header)
+rounded(headerButtons, 13)
+bind(headerButtons, "BackgroundColor3", "Color Hub 2")
+border(headerButtons, 1)
+make("UIPadding", {
+PaddingLeft = UDim.new(0, 5),
+PaddingRight = UDim.new(0, 5),
+}, headerButtons)
 make("UIListLayout", {
 FillDirection = Enum.FillDirection.Horizontal,
-HorizontalAlignment = Enum.HorizontalAlignment.Right,
+HorizontalAlignment = Enum.HorizontalAlignment.Center,
 VerticalAlignment = Enum.VerticalAlignment.Center,
-Padding = UDim.new(0, 6),
+Padding = UDim.new(0, 5),
 SortOrder = Enum.SortOrder.LayoutOrder,
 }, headerButtons)
-local commandButton = makeHeaderButton(headerButtons, "CommandButton", "⌘", "Color Hub 2", 1)
-local minimizeButton = makeHeaderButton(headerButtons, "MinimizeButton", "−", "Color Hub 2", 2)
-local maximizeButton = makeHeaderButton(headerButtons, "MaximizeButton", "□", "Color Hub 2", 3)
-local lockButton = makeHeaderButton(headerButtons, "LockButton", "⌑", "Color Hub 2", 4)
-local closeButton = makeHeaderButton(headerButtons, "CloseButton", "×", "Color Stroke", 5)
+local commandButton = makeHeaderButton(headerButtons, "CommandButton", "command", "Color Hub 1", 1)
+local minimizeButton = makeHeaderButton(headerButtons, "MinimizeButton", "minimize", "Color Hub 1", 2)
+local maximizeButton = makeHeaderButton(headerButtons, "MaximizeButton", "maximize", "Color Hub 1", 3)
+local lockButton = makeHeaderButton(headerButtons, "LockButton", "lock", "Color Hub 1", 4)
+local closeButton = makeHeaderButton(headerButtons, "CloseButton", "collapse", "Color Stroke", 5)
+local bubbleAura = make("Frame", {
+Name = "RestoreBubbleAura",
+AnchorPoint = Vector2.new(0.5, 0.5),
+Position = UDim2.new(1, -42, 1, -112),
+Size = UDim2.fromOffset(58, 58),
+BackgroundColor3 = Theme:Get("Color Theme"),
+BackgroundTransparency = 0.88,
+BorderSizePixel = 0,
+Visible = false,
+ZIndex = 160,
+}, screen)
+rounded(bubbleAura, 40)
+bind(bubbleAura, "BackgroundColor3", "Color Theme")
+local restoreBubble = make("TextButton", {
+Name = "RestoreBubble",
+AnchorPoint = Vector2.new(0.5, 0.5),
+Position = UDim2.new(1, -42, 1, -112),
+Size = UDim2.fromOffset(48, 48),
+BackgroundColor3 = Theme:Get("Color Hub 2"),
+BackgroundTransparency = 0.02,
+BorderSizePixel = 0,
+Text = "",
+AutoButtonColor = false,
+Active = true,
+Visible = false,
+ZIndex = 162,
+}, screen)
+rounded(restoreBubble, 40)
+bind(restoreBubble, "BackgroundColor3", "Color Hub 2")
+border(restoreBubble, 2)
+local restoreBubbleGlyph = makeText(restoreBubble, "J", UDim2.new(), UDim2.new(1, 0, 1, 0), {
+Font = Enum.Font.GothamBlack, TextSize = 20, ColorKey = "Color Theme", Align = Enum.TextXAlignment.Center, ZIndex = 164,
+})
+local restoreBubbleDot = make("Frame", {
+AnchorPoint = Vector2.new(1, 0),
+Position = UDim2.new(1, -2, 0, 2),
+Size = UDim2.fromOffset(9, 9),
+BackgroundColor3 = Color3.fromRGB(82, 220, 158),
+BorderSizePixel = 0,
+ZIndex = 165,
+}, restoreBubble)
+rounded(restoreBubbleDot, 8)
 local body = make("Frame", {
 Name = "Body",
 Position = UDim2.new(0, 0, 0, Tokens.Dimensions.Header),
@@ -3812,10 +3963,12 @@ Sidebar = sidebar,
 Content = content,
 SearchBox = searchBox,
 CommandButton = commandButton,
+RestoreBubble = restoreBubble,
 EmptyState = emptyState,
 FooterStatus = footerRight,
 IsMaximized = false,
 IsMinimized = false,
+IsBubbleVisible = false,
 Locked = Library.Save.Locked == true,
 _restoreSize = UDim2.fromOffset(width, height),
 _restorePosition = UDim2.fromScale(0.5, 0.5),
@@ -3987,7 +4140,7 @@ end
 commands[#commands + 1] = {Title = "Clear control search", Detail = "Reset the current filter", Callback = function() searchBox.Text = "" end}
 commands[#commands + 1] = {Title = window.Locked and "Unlock window" or "Lock window", Detail = "Enable or disable drag and resize", Callback = function() window:SetLocked(not window.Locked) end}
 commands[#commands + 1] = {Title = window.IsMaximized and "Restore window" or "Maximize window", Detail = "Change window size", Callback = function() if toggleMaximized then toggleMaximized() end end}
-commands[#commands + 1] = {Title = window.IsMinimized and "Restore window" or "Minimize window", Detail = "Collapse or restore the interface", Callback = function() if toggleMinimized then toggleMinimized() end end}
+commands[#commands + 1] = {Title = window.IsBubbleVisible and "Restore window" or "Minimize to floating button", Detail = "Collapse the interface into a movable bubble", Callback = function() if window.IsBubbleVisible then window:RestoreFromBubble() else window:MinimizeToBubble() end end}
 commands[#commands + 1] = {Title = "Toggle chroma", Detail = "Animate registered accent colors", Callback = function() Library:ToggleChroma() end}
 for themeName in pairs(Theme.Themes) do
 local name = themeName
@@ -4636,8 +4789,8 @@ resizeInput = nil
 end
 resizeHandle.Visible = not self.Locked and not self.IsMaximized and not self.IsMinimized
 Library.Save.Locked = self.Locked
-lockButton.Text = self.Locked and "●" or "⌑"
-local key = self.Locked and "Color Theme" or "Color Hub 2"
+lockButton.Text = ""
+local key = self.Locked and "Color Theme" or "Color Hub 1"
 lockButton.BackgroundColor3 = Theme:Get(key)
 Theme:UpdateBinding(lockButton, "BackgroundColor3", key)
 return self.Locked
@@ -4652,9 +4805,95 @@ Message = window.Locked and context.Localize("Locked") or context.Localize("Unlo
 Duration = 2,
 })
 end)
+local bubbleDragInput
+local bubbleDragStart
+local bubbleStartPosition
+local bubbleWasDragged = false
+local function clampRestoreBubble()
+local viewportSize = getViewport()
+local absoluteSize = restoreBubble.AbsoluteSize
+local position = restoreBubble.Position
+local x = viewportSize.X * position.X.Scale + position.X.Offset
+local y = viewportSize.Y * position.Y.Scale + position.Y.Offset
+x = math.clamp(x, absoluteSize.X / 2 + 6, viewportSize.X - absoluteSize.X / 2 - 6)
+y = math.clamp(y, absoluteSize.Y / 2 + 6, viewportSize.Y - absoluteSize.Y / 2 - 6)
+restoreBubble.Position = UDim2.fromOffset(x, y)
+bubbleAura.Position = restoreBubble.Position
+end
+function window:MinimizeToBubble()
+if not windowScope:IsAlive() then return false end
+if self.ScreenGui and self.ScreenGui.Parent then self.ScreenGui.Enabled = true end
+if self.IsBubbleVisible then return true end
+if self.IsMinimized then leaveMinimized() end
+self:CloseCommandPalette()
+self.IsBubbleVisible = true
+main.Visible = false
+footer.Visible = false
+notificationContainer.Visible = false
+bubbleAura.Visible = true
+restoreBubble.Visible = true
+clampRestoreBubble()
+windowScope:Tween(bubbleAura, TweenInfo.new(1.05, Enum.EasingStyle.Sine, Enum.EasingDirection.Out, -1, true), {
+Size = UDim2.fromOffset(66, 66),
+BackgroundTransparency = 0.96,
+})
+return true
+end
+function window:RestoreFromBubble()
+if not windowScope:IsAlive() then return false end
+if not self.IsBubbleVisible and main.Visible then return true end
+self.IsBubbleVisible = false
+restoreBubble.Visible = false
+bubbleAura.Visible = false
+notificationContainer.Visible = true
+main.Visible = true
+footer.Visible = true
+if self.ScreenGui and self.ScreenGui.Parent then self.ScreenGui.Enabled = true end
+applyResponsive()
+clampPosition()
+animateIntro()
+return true
+end
+windowScope:Connect(restoreBubble.InputBegan, function(input)
+if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+bubbleDragInput = input
+bubbleDragStart = input.Position
+bubbleStartPosition = restoreBubble.Position
+bubbleWasDragged = false
+end
+end)
+windowScope:Connect(UserInputService.InputChanged, function(input)
+if not bubbleDragInput then return end
+local mouseMove = bubbleDragInput.UserInputType == Enum.UserInputType.MouseButton1 and input.UserInputType == Enum.UserInputType.MouseMovement
+local touchMove = bubbleDragInput.UserInputType == Enum.UserInputType.Touch and input == bubbleDragInput
+if mouseMove or touchMove then
+local delta = input.Position - bubbleDragStart
+if delta.Magnitude > 7 then bubbleWasDragged = true end
+local viewportSize = getViewport()
+local absoluteSize = restoreBubble.AbsoluteSize
+local x = viewportSize.X * bubbleStartPosition.X.Scale + bubbleStartPosition.X.Offset + delta.X
+local y = viewportSize.Y * bubbleStartPosition.Y.Scale + bubbleStartPosition.Y.Offset + delta.Y
+x = math.clamp(x, absoluteSize.X / 2 + 6, viewportSize.X - absoluteSize.X / 2 - 6)
+y = math.clamp(y, absoluteSize.Y / 2 + 6, viewportSize.Y - absoluteSize.Y / 2 - 6)
+restoreBubble.Position = UDim2.fromOffset(x, y)
+bubbleAura.Position = restoreBubble.Position
+end
+end)
+windowScope:Connect(UserInputService.InputEnded, function(input)
+if not bubbleDragInput then return end
+local mouseReleased = bubbleDragInput.UserInputType == Enum.UserInputType.MouseButton1 and input.UserInputType == Enum.UserInputType.MouseButton1
+local touchReleased = bubbleDragInput.UserInputType == Enum.UserInputType.Touch and input == bubbleDragInput
+if mouseReleased or touchReleased then
+local shouldRestore = not bubbleWasDragged
+bubbleDragInput = nil
+bubbleDragStart = nil
+bubbleStartPosition = nil
+bubbleWasDragged = false
+if shouldRestore then window:RestoreFromBubble() end
+end
+end)
 windowScope:Connect(closeButton.Activated, function()
-if window.IsMinimized then leaveMinimized() end
-window:Hide()
+window:MinimizeToBubble()
 savePosition()
 end)
 windowScope:Connect(header.InputBegan, function(input)
@@ -4726,7 +4965,18 @@ end)
 function window:Show()
 if self.ScreenGui and self.ScreenGui.Parent then
 self.ScreenGui.Enabled = true
-if windowScope:IsAlive() then animateIntro() end
+if self.IsBubbleVisible or not main.Visible then
+self.IsBubbleVisible = false
+restoreBubble.Visible = false
+bubbleAura.Visible = false
+notificationContainer.Visible = true
+main.Visible = true
+footer.Visible = true
+end
+if windowScope:IsAlive() then
+applyResponsive()
+animateIntro()
+end
 return true
 end
 return false
@@ -4734,22 +4984,19 @@ end
 function window:Hide()
 if self.ScreenGui and self.ScreenGui.Parent then
 self:CloseCommandPalette()
-self.ScreenGui.Enabled = false
-dragInput = nil
-resizeInput = nil
-return true
+return self:MinimizeToBubble()
 end
 return false
 end
 function window:Toggle()
 if self.ScreenGui and self.ScreenGui.Parent then
-if self.ScreenGui.Enabled then return self:Hide() end
-return self:Show()
+if self.IsBubbleVisible or not main.Visible then return self:RestoreFromBubble() end
+return self:MinimizeToBubble()
 end
 return false
 end
 function window:IsVisible()
-return self.ScreenGui ~= nil and self.ScreenGui.Parent ~= nil and self.ScreenGui.Enabled
+return self.ScreenGui ~= nil and self.ScreenGui.Parent ~= nil and self.ScreenGui.Enabled and main.Visible
 end
 function window:SetTitle(newTitle)
 title.Text = tostring(newTitle or "JustHub")
@@ -5038,7 +5285,7 @@ pcall(previousInstance.Destroy, previousInstance)
 end
 JustHub.Info = {
 Name = "JustHub",
-Version = "2.2.0",
+Version = "2.3.0",
 SchemaVersion = Modules.ConfigManager.SchemaVersion,
 }
 JustHub.Save = {
@@ -5054,6 +5301,8 @@ JustHub.Icons = {
 activity = "rbxassetid://10709752035",
 check = "rbxassetid://10709790644",
 cog = "rbxassetid://10709810948",
+command = "rbxassetid://10709811365",
+expand = "rbxassetid://10723346553",
 folder = "rbxassetid://10723387563",
 home = "rbxassetid://10723405786",
 menu = "rbxassetid://10723406085",
@@ -5584,6 +5833,10 @@ if self.Window and self.ScreenGui and self.ScreenGui.Parent then
 return self.Window
 end
 options = type(options) == "table" and options or {}
+self._windowOptions = options
+if options.ShowLoadingScreen ~= false and self._activeLoadingScreen == nil then
+self:ShowLoadingScreen(options.LoadingDuration or 2.0, options.LoadingCallback)
+end
 local selectedTheme = options.Theme or ((self.Save.Theme == "Custom" and self._customTheme) and self._customTheme) or self.Save.Theme or "Darker"
 if type(selectedTheme) == "string" then
 if not Theme.Themes[selectedTheme] then selectedTheme = "Darker" end
@@ -5630,67 +5883,181 @@ return result
 end
 function JustHub:ShowLoadingScreen(duration, callback)
 if not self:IsAlive() then return false end
-duration = math.clamp(tonumber(duration) or 1.5, 0, 15)
+duration = math.clamp(tonumber(duration) or 2.0, 0, 15)
 local player = Players.LocalPlayer
 if not player then return false end
 local parent = player:FindFirstChildOfClass("PlayerGui") or player:WaitForChild("PlayerGui", 30)
 if not parent then return false end
+if self._activeLoadingScreen and self._activeLoadingScreen.Parent then return false end
 local scope = RootScope:CreateScope("LoadingScreen")
 local screen = Instance.new("ScreenGui")
 screen.Name = "JustHubLoadingScreen"
 screen.ResetOnSpawn = false
 screen.IgnoreGuiInset = true
 screen.DisplayOrder = 1000
+screen.ZIndexBehavior = Enum.ZIndexBehavior.Global
 screen.Parent = parent
 scope:TrackInstance(screen)
 self._activeLoadingScreen = screen
 scope:AddCleanup(function() Theme:UnbindTree(screen) end)
 scope:Connect(screen.Destroying, function() scope:Destroy() end)
+local viewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
+local panelWidth = math.clamp(viewport.X - 36, 280, 360)
 local backdrop = Instance.new("Frame")
+backdrop.Name = "Backdrop"
 backdrop.Size = UDim2.fromScale(1, 1)
 backdrop.BackgroundColor3 = Theme:Get("Color Hub 1")
-backdrop.BackgroundTransparency = 0
+backdrop.BackgroundTransparency = 0.16
 backdrop.BorderSizePixel = 0
+backdrop.ZIndex = 1
 backdrop.Parent = screen
 Theme:Bind(backdrop, "BackgroundColor3", "Color Hub 1")
+local backdropGradient = Instance.new("UIGradient")
+backdropGradient.Color = ColorSequence.new({
+ColorSequenceKeypoint.new(0, Theme:Get("Color Hub 1")),
+ColorSequenceKeypoint.new(1, Theme:Get("Color Hub 2")),
+})
+backdropGradient.Rotation = 35
+backdropGradient.Parent = backdrop
+Theme:Bind(backdropGradient, "Color", nil, function(theme)
+backdropGradient.Color = ColorSequence.new({
+ColorSequenceKeypoint.new(0, theme["Color Hub 1"]),
+ColorSequenceKeypoint.new(1, theme["Color Hub 2"]),
+})
+end)
 local panel = Instance.new("Frame")
+panel.Name = "LoadingPanel"
 panel.AnchorPoint = Vector2.new(0.5, 0.5)
 panel.Position = UDim2.fromScale(0.5, 0.5)
-panel.Size = UDim2.fromOffset(280, 112)
+panel.Size = UDim2.fromOffset(panelWidth - 20, 138)
 panel.BackgroundColor3 = Theme:Get("Color Hub 2")
-panel.BackgroundTransparency = 0
+panel.BackgroundTransparency = 0.03
 panel.BorderSizePixel = 0
+panel.ZIndex = 3
 panel.Parent = backdrop
 Theme:Bind(panel, "BackgroundColor3", "Color Hub 2")
-Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 12)
+Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 16)
+local panelStroke = Instance.new("UIStroke")
+panelStroke.Color = Theme:Get("Color Stroke")
+panelStroke.Thickness = 1.25
+panelStroke.Parent = panel
+Theme:Bind(panelStroke, "Color", "Color Stroke")
+local accent = Instance.new("Frame")
+accent.Name = "AccentLine"
+accent.Position = UDim2.new(0, 0, 0, 0)
+accent.Size = UDim2.new(0, 3, 1, 0)
+accent.BackgroundColor3 = Theme:Get("Color Theme")
+accent.BorderSizePixel = 0
+accent.ZIndex = 4
+accent.Parent = panel
+Theme:Bind(accent, "BackgroundColor3", "Color Theme")
+Instance.new("UICorner", accent).CornerRadius = UDim.new(0, 4)
+local logo = Instance.new("Frame")
+logo.Name = "LoadingLogo"
+logo.Position = UDim2.new(0, 18, 0, 18)
+logo.Size = UDim2.fromOffset(42, 42)
+logo.BackgroundColor3 = Theme:Get("Color Theme")
+logo.BorderSizePixel = 0
+logo.ZIndex = 5
+logo.Parent = panel
+Theme:Bind(logo, "BackgroundColor3", "Color Theme")
+Instance.new("UICorner", logo).CornerRadius = UDim.new(0, 13)
+local logoText = Instance.new("TextLabel")
+logoText.BackgroundTransparency = 1
+logoText.Size = UDim2.fromScale(1, 1)
+logoText.Font = Enum.Font.GothamBlack
+logoText.Text = tostring(self.Info.Name or "J"):sub(1, 1):upper()
+logoText.TextSize = 22
+logoText.TextColor3 = Theme:Get("Color Hub 1")
+logoText.ZIndex = 6
+logoText.Parent = logo
+Theme:Bind(logoText, "TextColor3", "Color Hub 1")
 local heading = Instance.new("TextLabel")
+heading.Name = "LoadingTitle"
 heading.BackgroundTransparency = 1
-heading.Position = UDim2.new(0, 16, 0, 14)
-heading.Size = UDim2.new(1, -32, 0, 24)
+heading.Position = UDim2.new(0, 72, 0, 17)
+heading.Size = UDim2.new(1, -126, 0, 25)
 heading.Font = Enum.Font.GothamBold
-heading.TextSize = 16
-heading.Text = tostring(self.Info.Name)
-heading.TextColor3 = Theme:Get("Color Text")
+heading.Text = tostring(self._windowOptions and self._windowOptions.Name or self.Info.Name or "JustHub")
+heading.TextSize = 17
 heading.TextXAlignment = Enum.TextXAlignment.Left
+heading.TextColor3 = Theme:Get("Color Text")
+heading.ZIndex = 5
 heading.Parent = panel
 Theme:Bind(heading, "TextColor3", "Color Text")
+local subheading = Instance.new("TextLabel")
+subheading.Name = "LoadingSubtitle"
+subheading.BackgroundTransparency = 1
+subheading.Position = UDim2.new(0, 73, 0, 42)
+subheading.Size = UDim2.new(1, -100, 0, 17)
+subheading.Font = Enum.Font.GothamMedium
+subheading.Text = "CONTROL CENTER  /  INITIALIZING"
+subheading.TextSize = 8
+subheading.TextXAlignment = Enum.TextXAlignment.Left
+subheading.TextColor3 = Theme:Get("Color Dark Text")
+subheading.ZIndex = 5
+subheading.Parent = panel
+Theme:Bind(subheading, "TextColor3", "Color Dark Text")
+local spinner = Instance.new("ImageLabel")
+spinner.Name = "LoadingSpinner"
+spinner.AnchorPoint = Vector2.new(1, 0)
+spinner.Position = UDim2.new(1, -20, 0, 26)
+spinner.Size = UDim2.fromOffset(22, 22)
+spinner.BackgroundTransparency = 1
+spinner.Image = self.Icons.activity or "rbxassetid://10709752035"
+spinner.ImageColor3 = Theme:Get("Color Theme")
+spinner.ZIndex = 6
+spinner.Parent = panel
+Theme:Bind(spinner, "ImageColor3", "Color Theme")
+scope:Tween(spinner, TweenInfo.new(1.0, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, -1, false), {Rotation = 360})
+local status = Instance.new("TextLabel")
+status.Name = "LoadingStatus"
+status.BackgroundTransparency = 1
+status.Position = UDim2.new(0, 19, 0, 76)
+status.Size = UDim2.new(1, -38, 0, 16)
+status.Font = Enum.Font.Gotham
+status.Text = "Preparing your workspace"
+status.TextSize = 10
+status.TextXAlignment = Enum.TextXAlignment.Left
+status.TextColor3 = Theme:Get("Color Dark Text")
+status.ZIndex = 5
+status.Parent = panel
+Theme:Bind(status, "TextColor3", "Color Dark Text")
 local rail = Instance.new("Frame")
-rail.Position = UDim2.new(0, 16, 0, 68)
-rail.Size = UDim2.new(1, -32, 0, 6)
+rail.Name = "ProgressTrack"
+rail.Position = UDim2.new(0, 19, 0, 103)
+rail.Size = UDim2.new(1, -38, 0, 7)
 rail.BackgroundColor3 = Theme:Get("Color Hub 1")
-rail.BackgroundTransparency = 0
 rail.BorderSizePixel = 0
+rail.ZIndex = 5
 rail.Parent = panel
 Theme:Bind(rail, "BackgroundColor3", "Color Hub 1")
 Instance.new("UICorner", rail).CornerRadius = UDim.new(1, 0)
 local fill = Instance.new("Frame")
+fill.Name = "ProgressFill"
 fill.Size = UDim2.new(0, 0, 1, 0)
 fill.BackgroundColor3 = Theme:Get("Color Theme")
-fill.BackgroundTransparency = 0
 fill.BorderSizePixel = 0
+fill.ZIndex = 6
 fill.Parent = rail
 Theme:Bind(fill, "BackgroundColor3", "Color Theme")
 Instance.new("UICorner", fill).CornerRadius = UDim.new(1, 0)
+local footerLabel = Instance.new("TextLabel")
+footerLabel.BackgroundTransparency = 1
+footerLabel.Position = UDim2.new(0, 19, 0, 116)
+footerLabel.Size = UDim2.new(1, -38, 0, 13)
+footerLabel.Font = Enum.Font.GothamMedium
+footerLabel.Text = "JUSTHUB  •  PLEASE WAIT"
+footerLabel.TextSize = 7
+footerLabel.TextXAlignment = Enum.TextXAlignment.Left
+footerLabel.TextColor3 = Theme:Get("Color Dark Text")
+footerLabel.ZIndex = 5
+footerLabel.Parent = panel
+Theme:Bind(footerLabel, "TextColor3", "Color Dark Text")
+scope:Tween(backdrop, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {BackgroundTransparency = 0.08})
+scope:Tween(panel, TweenInfo.new(0.36, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+Size = UDim2.fromOffset(panelWidth, 138),
+})
 scope:Tween(fill, TweenInfo.new(math.max(0.05, duration), Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 Size = UDim2.new(1, 0, 1, 0),
 })
@@ -5707,14 +6074,29 @@ Util.SafeCall("Loading finish callback", pendingCallback)
 end
 end
 if type(callback) == "function" and self:IsAlive() then
-task.defer(function()
-if self:IsAlive() then Util.SafeCall("Loading callback", callback) end
-end)
+ task.defer(function()
+ if self:IsAlive() then Util.SafeCall("Loading callback", callback) end
+ end)
 end
 end
 scope:AddCleanup(finish)
 scope:Delay(duration, function()
-scope:Destroy()
+status.Text = "Workspace ready"
+footerLabel.Text = "JUSTHUB  •  READY"
+scope:Tween(panel, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+Position = UDim2.new(0.5, 0, 0.5, 10),
+BackgroundTransparency = 1,
+})
+scope:Tween(backdrop, TweenInfo.new(0.26, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+BackgroundTransparency = 1,
+})
+scope:Tween(logo, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {BackgroundTransparency = 1})
+scope:Tween(heading, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {TextTransparency = 1})
+scope:Tween(subheading, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {TextTransparency = 1})
+scope:Tween(status, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {TextTransparency = 1})
+scope:Tween(rail, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {BackgroundTransparency = 1})
+scope:Tween(fill, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {BackgroundTransparency = 1})
+scope:Delay(0.28, function() scope:Destroy() end)
 end)
 return true
 end
@@ -5724,6 +6106,7 @@ return false, "Initialization is already running or JustHub is destroyed"
 end
 if self.Window then return true, self.Window end
 options = type(options) == "table" and options or {}
+self._windowOptions = options
 self._initializing = true
 if options.ShowLoadingScreen ~= false then
 Util.SafeCall("Auto loading screen", function()
@@ -5766,6 +6149,7 @@ self.Window = nil
 self._loadingDoneCallbacks = nil
 self._pendingWindowReveal = nil
 self._activeLoadingScreen = nil
+self._windowOptions = nil
 self.NotificationContainer = nil
 self._customTheme = nil
 self.ConfigData = {}
