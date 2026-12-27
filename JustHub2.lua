@@ -4158,8 +4158,10 @@ tab.Content.Visible = active
 tab.Indicator.Visible = active
 local buttonKey = active and "Color Hub 2" or "Color Hub 1"
 Theme:UpdateBinding(tab.Button, "BackgroundColor3", buttonKey)
-if not tab.Scope:Tween(tab.Button, TweenInfo.new(Tokens.Animation.Tab, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {BackgroundColor3 = Theme:Get(buttonKey)}) then
-tab.Button.BackgroundColor3 = Theme:Get(buttonKey)
+local targetColor = Theme:Get(buttonKey)
+local selectionTween = windowScope:Tween(tab.Button, TweenInfo.new(Tokens.Animation.Tab, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {BackgroundColor3 = targetColor})
+if not selectionTween then
+tab.Button.BackgroundColor3 = targetColor
 end
 tab.Label.TextColor3 = Theme:Get(active and "Color Text" or "Color Dark Text")
 Theme:UpdateBinding(tab.Label, "TextColor3", active and "Color Text" or "Color Dark Text")
