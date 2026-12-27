@@ -2403,12 +2403,15 @@ end)
 if options.FireOnInit == true then fireInit(scope, title, callback, default) end
 return frame, handle
 end
-local function createDropdownShell(section, title, defaultText)
-local frame = makeCard(section, title, Tokens.Dimensions.DropdownHeader, Util.SanitizeName(title) .. "Dropdown")
+local function createDropdownShell(section, title, defaultText, options)
+local hasDescription = type(options) == "table" and type(options.Description) == "string" and options.Description ~= ""
+local headerHeight = Tokens.Dimensions.DropdownHeader
+local totalHeaderHeight = headerHeight + (hasDescription and 18 or 0)
+local frame = makeCard(section, title, totalHeaderHeight, Util.SanitizeName(title) .. "Dropdown")
 frame.ClipsDescendants = true
 local header = make("TextButton", {
 Name = "DropdownHeader",
-Size = UDim2.new(1, 0, 0, Tokens.Dimensions.DropdownHeader),
+Size = UDim2.new(1, 0, 0, headerHeight),
 BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 4,
 }, frame)
 textLabel(header, title, UDim2.new(0, 12, 0, 0), UDim2.new(0.48, -12, 1, 0), {
@@ -2421,9 +2424,20 @@ TextSize = 11, Truncate = true, ZIndex = 5,
 local arrow = textLabel(header, "▼", UDim2.new(1, -30, 0, 0), UDim2.new(0, 20, 1, 0), {
 Align = Enum.TextXAlignment.Center, TextSize = 11, ColorKey = "Color Dark Text", ZIndex = 5,
 })
+if hasDescription then
+local description = textLabel(frame, options.Description, UDim2.new(0, 13, 0, headerHeight), UDim2.new(1, -26, 0, 16), {
+Font = Enum.Font.Gotham,
+TextSize = Util.ClampNumber(options.DescriptionSize, 8, 11, 9),
+ColorKey = options.DescriptionColorKey or "Color Dark Text",
+Truncate = options.DescriptionWrapped ~= true,
+Wrapped = options.DescriptionWrapped == true,
+})
+description.Name = "InlineDescription"
+description:SetAttribute("JustHubDescription", true)
+end
 local body = make("Frame", {
 Name = "DropdownBody",
-Position = UDim2.new(0, 0, 0, Tokens.Dimensions.DropdownHeader),
+Position = UDim2.new(0, 0, 0, totalHeaderHeight),
 Size = UDim2.new(1, 0, 0, 0),
 BackgroundColor3 = Theme:Get("Color Hub 1"),
 BackgroundTransparency = 0, BorderSizePixel = 0,
@@ -2432,8 +2446,8 @@ ClipsDescendants = true, ZIndex = 8,
 bind(body, "BackgroundColor3", "Color Hub 1")
 return frame, header, selected, arrow, body
 end
-local function updateDropdownSize(scope, frame, body, arrow, isOpen, bodyHeight)
-local headerHeight = Tokens.Dimensions.DropdownHeader
+local function updateDropdownSize(scope, frame, body, arrow, isOpen, bodyHeight, descriptionHeight)
+local headerHeight = Tokens.Dimensions.DropdownHeader + (tonumber(descriptionHeight) or 0)
 local targetHeight = isOpen and (headerHeight + bodyHeight) or headerHeight
 scope:Tween(frame, TweenInfo.new(Tokens.Animation.Popup, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 Size = UDim2.new(1, -2, 0, targetHeight),
@@ -2507,12 +2521,12 @@ rowScope:Tween(button, TweenInfo.new(Tokens.Animation.Hover), {BackgroundColor3 
 end
 end)
 end
-local function bindDropdownEscape(scope, frame, body, arrow, bodyHeight, getOpen, setOpen)
+local function bindDropdownEscape(scope, frame, body, arrow, bodyHeight, getOpen, setOpen, descriptionHeight)
 scope:Connect(UserInputService.InputBegan, function(input, processed)
 if processed then return end
 if getOpen() and input.KeyCode == Enum.KeyCode.Escape then
 setOpen(false)
-updateDropdownSize(scope, frame, body, arrow, false, bodyHeight)
+updateDropdownSize(scope, frame, body, arrow, false, bodyHeight, descriptionHeight)
 end
 end)
 end
@@ -2524,7 +2538,7 @@ local items = Util.NormalizeStringArray(options.Options or options.Items)
 local presets = Util.NormalizeStringArray(options.Presets)
 local callback = type(options.Callback) == "function" and options.Callback or nil
 local bodyHeight = Tokens.Dimensions.DropdownSingle
-local frame, header, selected, arrow, body = createDropdownShell(self, title, default ~= "" and default or localize("Select"))
+local frame, header, selected, arrow, body = createDropdownShell(self, title, default ~= "" and default or localize("Select"), options)
 local scope = newControlScope(self, frame, title)
 applyRole(frame, options)
 local search = createDropdownSearch(body, 11)
@@ -2573,7 +2587,7 @@ rowScope:TrackInstance(button)
 rowScope:Connect(button.Activated, function()
 handle:Set(value)
 isOpen = false
-updateDropdownSize(scope, frame, body, arrow, false, bodyHeight)
+updateDropdownSize(scope, frame, body, arrow, false, bodyHeight, options.Description and 18 or 0)
 search.Text = ""
 end)
 bindOptionHover(rowScope, button)
@@ -2594,10 +2608,10 @@ if LocalizationManager then scope:AddCleanup(LocalizationManager:AddListener(ren
 scope:Connect(search:GetPropertyChangedSignal("Text"), function() renderFilter(search.Text) end)
 scope:Connect(header.Activated, function()
 isOpen = not isOpen
-updateDropdownSize(scope, frame, body, arrow, isOpen, bodyHeight)
+updateDropdownSize(scope, frame, body, arrow, isOpen, bodyHeight, options.Description and 18 or 0)
 if isOpen then search.Text = ""; renderFilter("") end
 end)
-bindDropdownEscape(scope, frame, body, arrow, bodyHeight, function() return isOpen end, function(v) isOpen = v end)
+bindDropdownEscape(scope, frame, body, arrow, bodyHeight, function() return isOpen end, function(v) isOpen = v end, options.Description and 18 or 0)
 if options.FireOnInit == true then fireInit(scope, title, callback, handle:Get()) end
 return {
 Frame = frame,
@@ -2621,7 +2635,7 @@ if not scope:IsAlive() then return false end
 handle:Set("")
 isOpen = false
 search.Text = ""
-updateDropdownSize(scope, frame, body, arrow, false, bodyHeight)
+updateDropdownSize(scope, frame, body, arrow, false, bodyHeight, options.Description and 18 or 0)
 return true
 end,
 GetValue = function() return handle:Get() end,
@@ -2639,7 +2653,7 @@ local callback = type(options.Callback) == "function" and options.Callback or ni
 local bodyHeight = Tokens.Dimensions.DropdownMulti
 table.sort(default)
 local defaultText = #default > 0 and table.concat(default, ", ") or localize("Select")
-local frame, header, selected, arrow, body = createDropdownShell(self, title, defaultText)
+local frame, header, selected, arrow, body = createDropdownShell(self, title, defaultText, options)
 local scope = newControlScope(self, frame, title)
 applyRole(frame, options)
 local toolbar = make("Frame", {
@@ -2781,10 +2795,10 @@ end)
 local isOpen = false
 scope:Connect(header.Activated, function()
 isOpen = not isOpen
-updateDropdownSize(scope, frame, body, arrow, isOpen, bodyHeight)
+updateDropdownSize(scope, frame, body, arrow, isOpen, bodyHeight, options.Description and 18 or 0)
 if isOpen then search.Text = ""; renderFilter("") end
 end)
-bindDropdownEscape(scope, frame, body, arrow, bodyHeight, function() return isOpen end, function(v) isOpen = v end)
+bindDropdownEscape(scope, frame, body, arrow, bodyHeight, function() return isOpen end, function(v) isOpen = v end, options.Description and 18 or 0)
 if options.FireOnInit == true then fireInit(scope, title, callback, handle:Get()) end
 return {
 Frame = frame,
@@ -5208,6 +5222,191 @@ end
 if Library.Save.Transparency and Library.Save.Transparency > 0 then
 Library:SetTransparency(Library.Save.Transparency)
 end
+local dashboard = window:AddTab("Dashboard", "home")
+dashboard.IsBuiltin = true
+dashboard.PageDescription.Text = "Library identity, account and live environment diagnostics."
+local identitySection = dashboard:AddSection("Library")
+local libraryNameInfo = identitySection:AddLabel({Title = "Framework", Description = "JustHub", Badge = "BUILT-IN"})
+local developerInfo = identitySection:AddLabel({Title = "Developer", Description = "Lilith-VnK"})
+local versionInfo = identitySection:AddLabel({Title = "Version", Description = tostring(Library.Info and Library.Info.Version or "Unknown")})
+local repositoryInfo = identitySection:AddLabel({Title = "Repository", Description = "https://github.com/Lilith-VnK/JustHub-UI2"})
+local profileSection = dashboard:AddSection("Roblox Profile")
+local profileAvatar = make("ImageLabel", {
+Name = "DashboardAvatar",
+Size = UDim2.fromOffset(58, 58),
+BackgroundColor3 = Theme:Get("Color Hub 2"),
+BorderSizePixel = 0,
+Image = "",
+LayoutOrder = 0,
+}, profileSection.Content)
+rounded(profileAvatar, 12)
+bind(profileAvatar, "BackgroundColor3", "Color Hub 2")
+local profileNameInfo = profileSection:AddLabel({Title = "Username", Description = player.Name})
+local profileDisplayInfo = profileSection:AddLabel({Title = "Display name", Description = player.DisplayName})
+local profileIdInfo = profileSection:AddLabel({Title = "User ID", Description = tostring(player.UserId)})
+task.spawn(function()
+local ok, image = pcall(function()
+return Players:GetUserThumbnailAsync(player.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150)
+end)
+if ok and profileAvatar.Parent then profileAvatar.Image = image end
+end)
+local deviceSection = dashboard:AddSection("Device Information")
+local deviceTypeInfo = deviceSection:AddLabel({Title = "Device type", Description = "Detecting..."})
+local preferredInputInfo = deviceSection:AddLabel({Title = "Preferred input", Description = "Detecting..."})
+local inputCapabilitiesInfo = deviceSection:AddLabel({Title = "Input capabilities", Description = "Detecting..."})
+local executorSection = dashboard:AddSection("Execution Environment")
+local runtimeEnvironmentInfo = executorSection:AddLabel({Title = "Runtime", Description = "Roblox client"})
+local executorNameInfo = executorSection:AddLabel({Title = "Executor", Description = "Unknown"})
+local executorCapabilitiesInfo = executorSection:AddLabel({Title = "Available capabilities", Description = "Checking..."})
+local runtimeSection = dashboard:AddSection("Runtime & Performance")
+local runtimeInfo = runtimeSection:AddLabel({Title = "Uptime", Description = "0s"})
+local fpsInfo = runtimeSection:AddLabel({Title = "FPS", Description = "Measuring..."})
+local pingInfo = runtimeSection:AddLabel({Title = "Ping", Description = "N/A"})
+local function safeGlobal(name)
+local candidates = {_G}
+if type(getgenv) == "function" then
+local ok, env = pcall(getgenv)
+if ok and type(env) == "table" then table.insert(candidates, 1, env) end
+end
+if type(getfenv) == "function" then
+local ok, env = pcall(getfenv, 0)
+if ok and type(env) == "table" then table.insert(candidates, 1, env) end
+end
+for _, env in ipairs(candidates) do
+local ok, value = pcall(function() return env[name] end)
+if ok and value ~= nil then return value end
+end
+return nil
+end
+local function detectExecutor()
+local names = {"identifyexecutor", "getexecutorname"}
+for _, functionName in ipairs(names) do
+local detector = safeGlobal(functionName)
+if type(detector) == "function" then
+local ok, name, version = pcall(detector)
+if ok and type(name) == "string" and name ~= "" then
+if type(version) == "string" and version ~= "" then return name .. " " .. version, "Detected" end
+return name, "Detected"
+end
+end
+end
+return "Unknown", "Unavailable"
+end
+local function detectDevice()
+local touch = UserInputService.TouchEnabled
+local mouse = UserInputService.MouseEnabled
+local keyboard = UserInputService.KeyboardEnabled
+local gamepad = UserInputService.GamepadEnabled
+local preferred = "Unknown"
+pcall(function() preferred = UserInputService.PreferredInput.Name end)
+local viewport = getViewport()
+local tenFoot = false
+pcall(function() tenFoot = game:GetService("GuiService"):IsTenFootInterface() end)
+local deviceType, confidence
+if tenFoot or gamepad and not touch and not mouse then
+deviceType, confidence = "Console", "Estimated"
+elseif touch and not mouse and not keyboard then
+local shortest = math.min(viewport.X, viewport.Y)
+if shortest >= 700 then
+deviceType, confidence = "Tablet", "Estimated"
+else
+deviceType, confidence = "Phone", "Estimated"
+end
+elseif touch then
+deviceType, confidence = "Touch-enabled device", "Detected"
+elseif mouse or keyboard then
+deviceType, confidence = "Desktop", "Estimated"
+else
+deviceType, confidence = "Unknown", "Unavailable"
+end
+local capabilities = {}
+if touch then table.insert(capabilities, "Touch") end
+if mouse then table.insert(capabilities, "Mouse") end
+if keyboard then table.insert(capabilities, "Keyboard") end
+if gamepad then table.insert(capabilities, "Gamepad") end
+return deviceType .. " (" .. confidence .. ")", preferred, #capabilities > 0 and table.concat(capabilities, ", ") or "Unavailable"
+end
+local executorName, executorState = detectExecutor()
+executorNameInfo:SetText(executorName .. " (" .. executorState .. ")")
+local capabilityNames = {}
+local function hasGlobalFunction(name)
+return type(safeGlobal(name)) == "function"
+end
+local synEnvironment = safeGlobal("syn")
+if hasGlobalFunction("request") or hasGlobalFunction("http_request") or type(synEnvironment) == "table" and type(synEnvironment.request) == "function" then table.insert(capabilityNames, "HTTP request") end
+for _, name in ipairs({"readfile", "writefile", "delfile", "listfiles", "makefolder"}) do
+if hasGlobalFunction(name) then table.insert(capabilityNames, name) end
+end
+if hasGlobalFunction("loadstring") then table.insert(capabilityNames, "loadstring") end
+executorCapabilitiesInfo:SetText(#capabilityNames > 0 and table.concat(capabilityNames, ", ") or "No executor APIs exposed")
+local deviceType, preferredInput, inputCapabilities = detectDevice()
+deviceTypeInfo:SetText(deviceType)
+preferredInputInfo:SetText(preferredInput)
+inputCapabilitiesInfo:SetText(inputCapabilities)
+local runService = game:GetService("RunService")
+local statsService = game:GetService("Stats")
+local startedAt = os.clock()
+local smoothedFps = 0
+local sampleCount = 0
+local elapsedRefresh = 0
+windowScope:Connect(runService.RenderStepped, function(deltaTime)
+if deltaTime > 0 and deltaTime < 1 then
+local instant = 1 / deltaTime
+smoothedFps = sampleCount == 0 and instant or (smoothedFps * 0.85 + instant * 0.15)
+sampleCount += 1
+end
+elapsedRefresh += deltaTime
+if elapsedRefresh < 0.5 then return end
+elapsedRefresh = 0
+local uptime = math.max(0, math.floor(os.clock() - startedAt))
+local hours = math.floor(uptime / 3600)
+local minutes = math.floor((uptime % 3600) / 60)
+local seconds = uptime % 60
+runtimeInfo:SetText(string.format("%02d:%02d:%02d", hours, minutes, seconds))
+if sampleCount > 0 then fpsInfo:SetText(tostring(math.floor(smoothedFps + 0.5)) .. " FPS") end
+local pingText = "N/A"
+local pingOk, pingValue = pcall(function()
+local item = statsService.Network.ServerStatsItem["Data Ping"]
+return item:GetValueString()
+end)
+if pingOk and pingValue ~= nil then pingText = tostring(pingValue) end
+pingInfo:SetText(pingText)
+end)
+windowScope:Connect(UserInputService:GetPropertyChangedSignal("PreferredInput"), function()
+local _, preferred, capabilities = detectDevice()
+preferredInputInfo:SetText(preferred)
+inputCapabilitiesInfo:SetText(capabilities)
+end)
+for _, builtinSection in ipairs(dashboard.Sections) do
+builtinSection._builtinLocked = true
+local originalDestroy = builtinSection.Destroy
+builtinSection.Destroy = function(self)
+if self._builtinLocked then return false, "Dashboard sections are immutable" end
+return originalDestroy(self)
+end
+setmetatable(builtinSection, {
+__index = function(self, key)
+local member = Components[key]
+if self._builtinLocked and type(member) == "function" then
+return function() return nil, "Dashboard content is immutable" end
+end
+return member
+end,
+})
+builtinSection.Scope = nil
+end
+local originalTabDestroy = dashboard.Destroy
+dashboard.Destroy = function(self)
+if self.IsBuiltin then return false, "Dashboard is a permanent built-in tab" end
+return originalTabDestroy(self)
+end
+local immutableSectionMessage = function()
+return nil, "Dashboard content is immutable"
+end
+dashboard.addSection = immutableSectionMessage
+dashboard.AddSection = immutableSectionMessage
+dashboard.Scope = nil
+selectTab(dashboard)
 return window
 end, debug.traceback)
 if not buildOk then
