@@ -3394,6 +3394,7 @@ return Kit.make(className, properties, parent, "Window property error")
 end
 local bind = Kit.bind
 local corner = Kit.corner
+local rounded = Kit.corner
 local makeText = Kit.text
 local function border(object, thickness)
 return Kit.stroke(object, "Color Stroke", thickness)
