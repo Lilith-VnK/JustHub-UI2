@@ -352,6 +352,7 @@ Graphite = { ["Color Hub 1"] = Color3.fromRGB(20, 23, 28), ["Color Hub 2"] = Col
 Aurora = { ["Color Hub 1"] = Color3.fromRGB(9, 19, 31), ["Color Hub 2"] = Color3.fromRGB(17, 33, 49), ["Color Stroke"] = Color3.fromRGB(41, 75, 92), ["Color Theme"] = Color3.fromRGB(70, 220, 210), ["Color Text"] = Color3.fromRGB(235, 250, 250), ["Color Dark Text"] = Color3.fromRGB(154, 190, 198) },
 Ember = { ["Color Hub 1"] = Color3.fromRGB(28, 15, 17), ["Color Hub 2"] = Color3.fromRGB(46, 24, 25), ["Color Stroke"] = Color3.fromRGB(92, 48, 47), ["Color Theme"] = Color3.fromRGB(255, 117, 82), ["Color Text"] = Color3.fromRGB(255, 244, 239), ["Color Dark Text"] = Color3.fromRGB(205, 164, 154) },
 Monochrome = { ["Color Hub 1"] = Color3.fromRGB(17, 17, 19), ["Color Hub 2"] = Color3.fromRGB(29, 29, 32), ["Color Stroke"] = Color3.fromRGB(70, 70, 76), ["Color Theme"] = Color3.fromRGB(225, 228, 235), ["Color Text"] = Color3.fromRGB(248, 248, 250), ["Color Dark Text"] = Color3.fromRGB(164, 166, 173) },
+CrimsonGalaxy = { ["Color Hub 1"] = Color3.fromRGB(7, 10, 17), ["Color Hub 2"] = Color3.fromRGB(17, 21, 31), ["Color Stroke"] = Color3.fromRGB(77, 42, 55), ["Color Theme"] = Color3.fromRGB(245, 50, 76), ["Color Text"] = Color3.fromRGB(246, 247, 252), ["Color Dark Text"] = Color3.fromRGB(156, 165, 183) },
 }
 local TOKENS = {
 Geometry = { WindowRadius = 16, SidebarRadius = 13, CardRadius = 12, ControlRadius = 10, InputRadius = 9, PopupRadius = 13 },
@@ -372,11 +373,15 @@ function ThemeManager.new(runService, resourceScope)
 local themes = Modules.Util.Clone(THEMES)
 return setmetatable({
 Themes = themes,
-CurrentName = "Darker",
-Current = themes.Darker,
+CurrentName = "CrimsonGalaxy",
+Current = themes.CrimsonGalaxy or themes.Darker,
 Tokens = Modules.Util.Clone(TOKENS),
 Bindings = setmetatable({}, {__mode = "k"}),
 Chroma = setmetatable({}, {__mode = "k"}),
+TabByInstance = setmetatable({}, {__mode = "k"}),
+TabRoots = setmetatable({}, {__mode = "k"}),
+TabOverrides = setmetatable({}, {__mode = "k"}),
+TabConnections = setmetatable({}, {__mode = "k"}),
 ChromaEnabled = false,
 RunService = runService,
 ResourceScope = resourceScope,
@@ -392,24 +397,98 @@ local value = self.Current[key]
 if value == nil then value = THEMES.Darker[key] end
 return value
 end
+function ThemeManager:GetForTab(key, tab)
+local overrides = tab and self.TabOverrides[tab]
+if overrides and overrides[key] ~= nil then return overrides[key] end
+return self:Get(key)
+end
+function ThemeManager:_GetEffectivePalette(instance, baseTheme)
+local palette = baseTheme or self.Current
+local tab = self.TabByInstance[instance]
+local overrides = tab and self.TabOverrides[tab]
+if not overrides or next(overrides) == nil then return palette end
+local merged = table.clone(palette)
+for key, color in pairs(overrides) do merged[key] = color end
+return merged
+end
+function ThemeManager:BindTreeToTab(root, tab)
+if not root or not tab then return false end
+self.TabRoots[root] = tab
+local previous = self.TabConnections[root]
+if previous then pcall(function() previous:Disconnect() end) end
+self.TabByInstance[root] = tab
+local ok, descendants = pcall(function() return root:GetDescendants() end)
+if ok then
+for _, descendant in ipairs(descendants) do self.TabByInstance[descendant] = tab end
+end
+local connected, connection = pcall(function()
+return root.DescendantAdded:Connect(function(descendant)
+self.TabByInstance[descendant] = tab
+end)
+end)
+if connected then self.TabConnections[root] = connection end
+return true
+end
+function ThemeManager:SetTabColor(tab, key, color)
+if not tab or type(key) ~= "string" or not table.find(REQUIRED_KEYS, key) or typeof(color) ~= "Color3" then
+return false, "Invalid tab, color key, or Color3 value"
+end
+local overrides = self.TabOverrides[tab]
+if not overrides then
+overrides = {}
+self.TabOverrides[tab] = overrides
+end
+overrides[key] = color
+local currentName = self.CurrentName
+self:Apply(self.Current)
+self.CurrentName = currentName
+return true
+end
+function ThemeManager:ResetTab(tab, key)
+if not tab then return false, "Tab is required" end
+local overrides = self.TabOverrides[tab]
+if not overrides then return true end
+if key ~= nil then
+if type(key) ~= "string" or not table.find(REQUIRED_KEYS, key) then return false, "Invalid color key" end
+overrides[key] = nil
+if next(overrides) == nil then self.TabOverrides[tab] = nil end
+else
+self.TabOverrides[tab] = nil
+end
+local currentName = self.CurrentName
+self:Apply(self.Current)
+self.CurrentName = currentName
+return true
+end
 function ThemeManager:Bind(instance, property, themeKey, customUpdater)
 if not instance or type(property) ~= "string" then return false end
+if not self.TabByInstance[instance] then
+for root, tab in pairs(self.TabRoots) do
+local isDescendant = false
+pcall(function() isDescendant = instance == root or instance:IsDescendantOf(root) end)
+if isDescendant then
+self.TabByInstance[instance] = tab
+break
+end
+end
+end
 local bucket = self.Bindings[instance]
 if not bucket then
 bucket = {}
 self.Bindings[instance] = bucket
 end
 bucket[property] = {Key = themeKey, Updater = customUpdater}
+local effectiveTheme = self:_GetEffectivePalette(instance, self.Current)
 if customUpdater then
-local ok, err = pcall(customUpdater, self.Current)
+local ok, err = pcall(customUpdater, effectiveTheme)
 if not ok then
 bucket[property] = nil
 if not next(bucket) then self.Bindings[instance] = nil end
 warn("[JustHub] Theme binding failed: " .. tostring(err))
 return false
 end
-elseif themeKey and self.Current[themeKey] then
-local ok, err = pcall(function() instance[property] = self.Current[themeKey] end)
+elseif themeKey and effectiveTheme[themeKey] then
+local ok, err = pcall(function() instance[property] = effectiveTheme[themeKey] end)
 if not ok then
 warn("[JustHub] Theme binding failed: " .. tostring(err))
 return false
@@ -432,10 +511,18 @@ self.Chroma[instance] = nil
 end
 function ThemeManager:UnbindTree(root)
 if not root then return end
+local connection = self.TabConnections[root]
+if connection then pcall(function() connection:Disconnect() end) end
+self.TabConnections[root] = nil
+self.TabRoots[root] = nil
+self.TabByInstance[root] = nil
 self:Unbind(root)
 local ok, descendants = pcall(function() return root:GetDescendants() end)
 if ok and type(descendants) == "table" then
-for _, descendant in ipairs(descendants) do self:Unbind(descendant) end
+for _, descendant in ipairs(descendants) do
+self.TabByInstance[descendant] = nil
+self:Unbind(descendant)
+end
 end
 self:_UpdateChromaConnection()
 end
@@ -458,14 +545,16 @@ local alive = true
 pcall(function() alive = instance.Parent ~= nil end)
 if not alive then
 self.Bindings[instance] = nil
+self.TabByInstance[instance] = nil
 else
+local effectiveTheme = self:_GetEffectivePalette(instance, nextTheme)
 for property, binding in pairs(properties) do
 if not (self.ChromaEnabled and self.Chroma[instance] and self.Chroma[instance][property]) then
 local ok, err = pcall(function()
 if binding.Updater then
-binding.Updater(nextTheme)
-elseif binding.Key and nextTheme[binding.Key] then
-instance[property] = nextTheme[binding.Key]
+binding.Updater(effectiveTheme)
+elseif binding.Key and effectiveTheme[binding.Key] then
+instance[property] = effectiveTheme[binding.Key]
 end
 end)
 if not ok then
@@ -571,8 +660,15 @@ if self.ChromaConnection then
 self.ResourceScope:Disconnect(self.ChromaConnection)
 self.ChromaConnection = nil
 end
+for root, connection in pairs(self.TabConnections) do
+pcall(function() connection:Disconnect() end)
+self.TabConnections[root] = nil
+end
 table.clear(self.Bindings)
 table.clear(self.Chroma)
+table.clear(self.TabByInstance)
+table.clear(self.TabRoots)
+table.clear(self.TabOverrides)
 end
 ThemeManager.Defaults = THEMES
 ThemeManager.DesignTokens = TOKENS
@@ -1887,7 +1983,7 @@ local frame = make("Frame", {
 Name = name or (Util.SanitizeName(title) .. "Control"),
 Size = UDim2.new(1, -2, 0, height),
 BackgroundColor3 = Theme:Get("Color Hub 2"),
-BackgroundTransparency = 0,
+BackgroundTransparency = 0.045,
 BorderSizePixel = 0,
 ClipsDescendants = true,
 LayoutOrder = nextOrder(section),
@@ -2236,7 +2332,7 @@ Name = "LabelInfoControl",
 Size = UDim2.new(1, -2, 0, 0),
 AutomaticSize = Enum.AutomaticSize.Y,
 BackgroundColor3 = Theme:Get("Color Hub 2"),
-BackgroundTransparency = 0,
+BackgroundTransparency = 0.045,
 BorderSizePixel = 0,
 LayoutOrder = nextOrder(self),
 }, self.Content)
@@ -3308,7 +3404,7 @@ Name = "ParagraphControl",
 Size = UDim2.new(1, -2, 0, 0),
 AutomaticSize = Enum.AutomaticSize.Y,
 BackgroundColor3 = Theme:Get("Color Hub 2"),
-BackgroundTransparency = 0,
+BackgroundTransparency = 0.045,
 BorderSizePixel = 0,
 LayoutOrder = nextOrder(self),
 }, self.Content)
@@ -3760,11 +3856,82 @@ ClipsDescendants = true, Active = true, ZIndex = 1,
 bind(main, "BackgroundColor3", "Color Hub 2")
 corner(main, Tokens.Geometry.WindowRadius)
 border(main, 1)
+local galaxyBackdrop = make("Frame", {
+Name = "GalaxyBackdrop",
+Size = UDim2.fromScale(1, 1),
+BackgroundColor3 = Color3.fromRGB(4, 6, 12),
+BackgroundTransparency = 0,
+BorderSizePixel = 0,
+ClipsDescendants = true,
+ZIndex = 1,
+}, main)
+local galaxyBaseGradient = make("UIGradient", {
+Color = ColorSequence.new({
+ColorSequenceKeypoint.new(0, Color3.fromRGB(3, 5, 12)),
+ColorSequenceKeypoint.new(0.58, Color3.fromRGB(8, 11, 20)),
+ColorSequenceKeypoint.new(1, Color3.fromRGB(29, 8, 18)),
+}),
+Rotation = 0,
+}, galaxyBackdrop)
+local redDiagonal = make("Frame", {
+Name = "RedDiagonalPanel",
+AnchorPoint = Vector2.new(0.5, 0.5),
+Position = UDim2.new(1, 52, 0.5, 0),
+Size = UDim2.new(0.62, 150, 1.72, 0),
+Rotation = -12,
+BackgroundColor3 = Color3.fromRGB(112, 13, 34),
+BackgroundTransparency = 0.05,
+BorderSizePixel = 0,
+ZIndex = 1,
+}, galaxyBackdrop)
+make("UIGradient", {
+Color = ColorSequence.new({
+ColorSequenceKeypoint.new(0, Color3.fromRGB(65, 8, 24)),
+ColorSequenceKeypoint.new(0.5, Color3.fromRGB(153, 19, 43)),
+ColorSequenceKeypoint.new(1, Color3.fromRGB(90, 8, 27)),
+}),
+Rotation = 90,
+}, redDiagonal)
+local redEdge = make("Frame", {
+Name = "RedDiagonalEdge",
+AnchorPoint = Vector2.new(0.5, 0.5),
+Position = UDim2.new(0.695, 0, 0.5, 0),
+Size = UDim2.new(0, 3, 1.55, 0),
+Rotation = -12,
+BackgroundColor3 = Color3.fromRGB(255, 69, 91),
+BackgroundTransparency = 0.22,
+BorderSizePixel = 0,
+ZIndex = 1,
+}, galaxyBackdrop)
+local starRandom = Random.new(250528)
+for starIndex = 1, 58 do
+local starSize = starRandom:NextInteger(1, 3)
+local star = make("Frame", {
+Name = "GalaxyStar" .. tostring(starIndex),
+Position = UDim2.new(starRandom:NextNumber(0.025, 0.66), 0, starRandom:NextNumber(0.025, 0.975), 0),
+Size = UDim2.fromOffset(starSize, starSize),
+BackgroundColor3 = starRandom:NextNumber() > 0.72 and Color3.fromRGB(255, 185, 190) or Color3.fromRGB(185, 207, 235),
+BackgroundTransparency = starRandom:NextNumber(0.18, 0.62),
+BorderSizePixel = 0,
+ZIndex = 1,
+}, galaxyBackdrop)
+if starSize > 1 then rounded(star, 3) end
+end
+local nebulaGlow = make("Frame", {
+Name = "GalaxyNebulaGlow",
+Position = UDim2.new(0.16, 0, 0.62, 0),
+Size = UDim2.fromOffset(190, 120),
+BackgroundColor3 = Color3.fromRGB(59, 54, 117),
+BackgroundTransparency = 0.91,
+BorderSizePixel = 0,
+ZIndex = 1,
+}, galaxyBackdrop)
+rounded(nebulaGlow, 80)
 local header = make("Frame", {
 Name = "TopBar",
 Size = UDim2.new(1, 0, 0, Tokens.Dimensions.Header),
 BackgroundColor3 = Theme:Get("Color Hub 1"),
-BackgroundTransparency = 0, BorderSizePixel = 0,
+BackgroundTransparency = 0.09, BorderSizePixel = 0,
 Active = true, ZIndex = 2,
 }, main)
 bind(header, "BackgroundColor3", "Color Hub 1")
@@ -3903,7 +4070,7 @@ Name = "Sidebar",
 Position = UDim2.new(0, 14, 0, 12),
 Size = UDim2.new(0, sideWidth, 1, -24),
 BackgroundColor3 = Theme:Get("Color Hub 1"),
-BackgroundTransparency = 0, BorderSizePixel = 0, ZIndex = 2,
+BackgroundTransparency = 0.08, BorderSizePixel = 0, ZIndex = 2,
 }, body)
 bind(sidebar, "BackgroundColor3", "Color Hub 1")
 corner(sidebar, Tokens.Geometry.SidebarRadius)
@@ -3918,7 +4085,7 @@ local playerCard = make("Frame", {
 Position = UDim2.new(0, 10, 0, 64),
 Size = UDim2.new(1, -20, 0, 44),
 BackgroundColor3 = Theme:Get("Color Hub 2"),
-BackgroundTransparency = 0, BorderSizePixel = 0, ZIndex = 3,
+BackgroundTransparency = 0.10, BorderSizePixel = 0, ZIndex = 3,
 }, sidebar)
 bind(playerCard, "BackgroundColor3", "Color Hub 2")
 corner(playerCard, 7)
@@ -3960,7 +4127,7 @@ Name = "ContentContainer",
 Position = UDim2.new(0, sideWidth + 28, 0, 12),
 Size = UDim2.new(1, -(sideWidth + 42), 1, -24),
 BackgroundColor3 = Theme:Get("Color Hub 1"),
-BackgroundTransparency = 0, BorderSizePixel = 0,
+BackgroundTransparency = 0.11, BorderSizePixel = 0,
 ClipsDescendants = true, ZIndex = 2,
 }, body)
 bind(content, "BackgroundColor3", "Color Hub 1")
@@ -3971,7 +4138,7 @@ Name = "SearchFrame",
 Position = UDim2.new(0, 12, 0, 12),
 Size = UDim2.new(1, -24, 0, 40),
 BackgroundColor3 = Theme:Get("Color Hub 2"),
-BackgroundTransparency = 0, BorderSizePixel = 0, ZIndex = 3,
+BackgroundTransparency = 0.08, BorderSizePixel = 0, ZIndex = 3,
 }, content)
 bind(searchFrame, "BackgroundColor3", "Color Hub 2")
 corner(searchFrame, 7)
@@ -4158,16 +4325,16 @@ tab.Content.Visible = active
 tab.Indicator.Visible = active
 local buttonKey = active and "Color Hub 2" or "Color Hub 1"
 Theme:UpdateBinding(tab.Button, "BackgroundColor3", buttonKey)
-local targetColor = Theme:Get(buttonKey)
+local targetColor = Theme:GetForTab(buttonKey, tab)
 local selectionTween = windowScope:Tween(tab.Button, TweenInfo.new(Tokens.Animation.Tab, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {BackgroundColor3 = targetColor})
 if not selectionTween then
 tab.Button.BackgroundColor3 = targetColor
 end
-tab.Label.TextColor3 = Theme:Get(active and "Color Text" or "Color Dark Text")
+tab.Label.TextColor3 = Theme:GetForTab(active and "Color Text" or "Color Dark Text", tab)
 Theme:UpdateBinding(tab.Label, "TextColor3", active and "Color Text" or "Color Dark Text")
 if active then footerRight.Text = tab.Name:upper() end
 if tab.Icon then
-tab.Icon.ImageColor3 = Theme:Get(active and "Color Text" or "Color Dark Text")
+tab.Icon.ImageColor3 = Theme:GetForTab(active and "Color Text" or "Color Dark Text", tab)
 Theme:UpdateBinding(tab.Icon, "ImageColor3", active and "Color Text" or "Color Dark Text")
 end
 end
@@ -4497,7 +4664,7 @@ local pageHeader = make("Frame", {
 Name = "PageHeader",
 Size = UDim2.new(1, -4, 0, 68),
 BackgroundColor3 = Theme:Get("Color Hub 2"),
-BackgroundTransparency = 0,
+BackgroundTransparency = 0.05,
 BorderSizePixel = 0,
 LayoutOrder = 0,
 ZIndex = 3,
@@ -4552,9 +4719,12 @@ Label = label,
 Scope = tabScope,
 }
 table.insert(self.Tabs, tab)
+Theme:BindTreeToTab(button, tab)
+Theme:BindTreeToTab(page, tab)
 tabScope:AddCleanup(function()
 Theme:UnbindTree(button)
 Theme:UnbindTree(page)
+Theme:ResetTab(tab)
 for index = #window.Tabs, 1, -1 do
 if window.Tabs[index] == tab then
 table.remove(window.Tabs, index)
@@ -4564,6 +4734,9 @@ end
 if window.ActiveTab == tab then
 window.ActiveTab = nil
 if window.Tabs[1] and not windowScope.Destroyed then selectTab(window.Tabs[1]) end
+end
+if not windowScope.Destroyed and type(window._RefreshDashboardThemeTargets) == "function" then
+pcall(window._RefreshDashboardThemeTargets)
 end
 end)
 function tab:Select()
@@ -4577,11 +4750,11 @@ tabScope:Connect(button.Destroying, function() tabScope:Destroy() end)
 tabScope:Connect(button.Activated, function() selectTab(tab) end)
 tabScope:Connect(button.MouseEnter, function()
 if self.ActiveTab ~= tab then
-tabScope:Tween(button, TweenInfo.new(Tokens.Animation.Hover), {BackgroundColor3 = Theme:Get("Color Stroke")})
+tabScope:Tween(button, TweenInfo.new(Tokens.Animation.Hover), {BackgroundColor3 = Theme:GetForTab("Color Stroke", tab)})
 end
 end)
 tabScope:Connect(button.MouseLeave, function()
-tabScope:Tween(button, TweenInfo.new(Tokens.Animation.Hover), {BackgroundColor3 = Theme:Get(self.ActiveTab == tab and "Color Hub 2" or "Color Hub 1")})
+tabScope:Tween(button, TweenInfo.new(Tokens.Animation.Hover), {BackgroundColor3 = Theme:GetForTab(self.ActiveTab == tab and "Color Hub 2" or "Color Hub 1", tab)})
 end)
 function tab:addSection(sectionName)
 sectionName = tostring(sectionName or "Section")
@@ -4591,7 +4764,7 @@ local frame = make("Frame", {
 Name = Util.SanitizeName(sectionName) .. "Section",
 Size = UDim2.new(1, -4, 0, 50),
 BackgroundColor3 = Theme:Get("Color Hub 1"),
-BackgroundTransparency = 0, BorderSizePixel = 0,
+BackgroundTransparency = 0.045, BorderSizePixel = 0,
 LayoutOrder = tab._sectionOrder, ZIndex = 4,
 }, page)
 sectionScope:TrackInstance(frame)
@@ -4680,6 +4853,9 @@ tab.AddSection = tab.addSection
 if #self.Tabs == 1 then selectTab(tab) end
 if applyResponsive then applyResponsive() end
 if searchBox.Text ~= "" then window:ApplySearch() end
+if type(window._RefreshDashboardThemeTargets) == "function" then
+pcall(window._RefreshDashboardThemeTargets)
+end
 return tab
 end
 window.AddTab = window.addTab
@@ -5213,6 +5389,21 @@ end
 function window:Destroy()
 Library:Destroy()
 end
+function window:SetTabColor(tabName, colorKey, color)
+local tab = type(tabName) == "table" and tabName or self:GetTab(tostring(tabName or ""))
+if not tab then return false, "Tab not found" end
+return Theme:SetTabColor(tab, colorKey, color)
+end
+function window:ResetTabTheme(tabName, colorKey)
+local tab = type(tabName) == "table" and tabName or self:GetTab(tostring(tabName or ""))
+if not tab then return false, "Tab not found" end
+return Theme:ResetTab(tab, colorKey)
+end
+function window:GetTabColor(tabName, colorKey)
+local tab = type(tabName) == "table" and tabName or self:GetTab(tostring(tabName or ""))
+if not tab then return nil, "Tab not found" end
+return Theme:GetForTab(colorKey, tab)
+end
 local savedPosition = Library.Save.Position
 if type(savedPosition) == "table" and Util.IsFinite(savedPosition.X) and Util.IsFinite(savedPosition.Y) and Util.IsFinite(savedPosition.XOffset) and Util.IsFinite(savedPosition.YOffset) then
 main.Position = UDim2.new(savedPosition.X, savedPosition.XOffset, savedPosition.Y, savedPosition.YOffset)
@@ -5228,6 +5419,76 @@ local dashboard = window:AddTab("Dashboard", "home")
 dashboard.IsBuiltin = true
 dashboard.PageDescription.Text = "Library identity, account and live environment diagnostics."
 local identitySection = dashboard:AddSection("Library")
+local dashboardHero = make("Frame", {
+Name = "DashboardHero",
+Size = UDim2.new(1, -2, 0, 102),
+BackgroundColor3 = Color3.fromRGB(5, 8, 15),
+BackgroundTransparency = 0,
+BorderSizePixel = 0,
+ClipsDescendants = true,
+LayoutOrder = 0,
+}, identitySection.Content)
+rounded(dashboardHero, 11)
+border(dashboardHero, 1)
+local dashboardHeroRed = make("Frame", {
+Name = "DashboardHeroRedDiagonal",
+AnchorPoint = Vector2.new(0.5, 0.5),
+Position = UDim2.new(1, 32, 0.5, 0),
+Size = UDim2.new(0.55, 100, 1.8, 0),
+Rotation = -12,
+BackgroundColor3 = Color3.fromRGB(139, 13, 38),
+BorderSizePixel = 0,
+ZIndex = 2,
+}, dashboardHero)
+make("UIGradient", {
+Color = ColorSequence.new({
+ColorSequenceKeypoint.new(0, Color3.fromRGB(74, 7, 25)),
+ColorSequenceKeypoint.new(1, Color3.fromRGB(205, 34, 57)),
+}),
+Rotation = 0,
+}, dashboardHeroRed)
+local heroRandom = Random.new(250529)
+for heroStarIndex = 1, 17 do
+local heroStar = make("Frame", {
+Name = "HeroStar" .. tostring(heroStarIndex),
+Position = UDim2.new(heroRandom:NextNumber(0.02, 0.68), 0, heroRandom:NextNumber(0.08, 0.92), 0),
+Size = UDim2.fromOffset(heroRandom:NextInteger(1, 2), heroRandom:NextInteger(1, 2)),
+BackgroundColor3 = Color3.fromRGB(210, 222, 245),
+BackgroundTransparency = heroRandom:NextNumber(0.16, 0.48),
+BorderSizePixel = 0,
+ZIndex = 3,
+}, dashboardHero)
+end
+makeText(dashboardHero, "JUSTHUB", UDim2.new(0, 18, 0, 17), UDim2.new(0.7, -18, 0, 34), {
+Font = Enum.Font.GothamBlack,
+TextSize = 26,
+ColorKey = "Color Text",
+ZIndex = 4,
+})
+makeText(dashboardHero, "MODULAR CONTROL FRAMEWORK", UDim2.new(0, 20, 0, 55), UDim2.new(0.72, -20, 0, 15), {
+Font = Enum.Font.GothamBold,
+TextSize = 8,
+ColorKey = "Color Dark Text",
+ZIndex = 4,
+})
+local heroVersionPill = make("Frame", {
+Name = "HeroVersionPill",
+AnchorPoint = Vector2.new(1, 1),
+Position = UDim2.new(1, -12, 1, -12),
+Size = UDim2.fromOffset(62, 22),
+BackgroundColor3 = Color3.fromRGB(9, 12, 20),
+BackgroundTransparency = 0.12,
+BorderSizePixel = 0,
+ZIndex = 4,
+}, dashboardHero)
+rounded(heroVersionPill, 7)
+makeText(heroVersionPill, "V2.5.0", UDim2.new(), UDim2.new(1, 0, 1, 0), {
+Font = Enum.Font.GothamBold,
+TextSize = 9,
+ColorKey = "Color Text",
+Align = Enum.TextXAlignment.Center,
+ZIndex = 5,
+})
 local libraryNameInfo = identitySection:AddLabel({Title = "Framework", Description = "JustHub", Badge = "BUILT-IN"})
 local developerInfo = identitySection:AddLabel({Title = "Developer", Description = "Lilith-VnK"})
 local versionInfo = identitySection:AddLabel({Title = "Version", Description = tostring(Library.Info and Library.Info.Version or "Unknown")})
@@ -5280,6 +5541,25 @@ if ok and value ~= nil then return value end
 end
 return nil
 end
+identitySection:AddButton({
+Name = "Copy repository link",
+ButtonText = "COPY LINK",
+Description = "Copy the official JustHub repository URL to your clipboard.",
+Callback = function()
+local repositoryUrl = "https://github.com/Lilith-VnK/JustHub-UI2"
+local clipboard = safeGlobal("setclipboard") or safeGlobal("toclipboard")
+if type(clipboard) ~= "function" then
+Library:Notify({Title = "Clipboard unavailable", Message = "This executor does not expose a clipboard function. Copy the repository URL manually.", Duration = 5})
+return
+end
+local copied, copyError = pcall(clipboard, repositoryUrl)
+if copied then
+Library:Notify({Title = "Repository copied", Message = repositoryUrl, Duration = 3})
+else
+Library:Notify({Title = "Copy failed", Message = tostring(copyError), Duration = 5})
+end
+end
+})
 local function detectExecutor()
 local names = {"identifyexecutor", "getexecutorname"}
 for _, functionName in ipairs(names) do
@@ -5379,6 +5659,117 @@ local _, preferred, capabilities = detectDevice()
 preferredInputInfo:SetText(preferred)
 inputCapabilitiesInfo:SetText(capabilities)
 end)
+local appearanceSection = dashboard:AddSection("Appearance Studio")
+appearanceSection:AddParagraph({
+Title = "Per-tab appearance",
+Text = "Choose a tab, choose a color role, then select a color. Changes are applied immediately and remain isolated to the selected tab for this window."
+})
+local themeTargetControl
+local themeRoleControl
+local themeColorHandle
+local themeRoleKeys = {
+["Primary surface"] = "Color Hub 1",
+["Elevated surface"] = "Color Hub 2",
+["Borders"] = "Color Stroke",
+["Accent"] = "Color Theme",
+["Primary text"] = "Color Text",
+["Muted text"] = "Color Dark Text",
+}
+local function getSelectedThemeTab()
+if not themeTargetControl then return dashboard end
+return window:GetTab(themeTargetControl:GetValue()) or dashboard
+end
+local function syncAppearanceColor()
+if not themeColorHandle then return end
+local selectedTab = getSelectedThemeTab()
+local roleName = themeRoleControl and themeRoleControl:GetValue() or "Accent"
+local themeKey = themeRoleKeys[roleName] or "Color Theme"
+themeColorHandle:Set(Theme:GetForTab(themeKey, selectedTab), {skipCallback = true, skipHistory = true})
+end
+local function getWindowTabNames()
+local names = {}
+for _, tab in ipairs(window.Tabs) do
+if tab and type(tab.Name) == "string" then table.insert(names, tab.Name) end
+end
+return names
+end
+themeTargetControl = appearanceSection:AddDropdown({
+Name = "Target tab",
+Description = "Select which tab receives the color customization.",
+Options = getWindowTabNames(),
+Default = "Dashboard",
+Callback = function() syncAppearanceColor() end
+})
+themeRoleControl = appearanceSection:AddDropdown({
+Name = "Color role",
+Description = "Choose which UI color property to edit.",
+Options = {"Primary surface", "Elevated surface", "Borders", "Accent", "Primary text", "Muted text"},
+Default = "Accent",
+Callback = function() syncAppearanceColor() end
+})
+local themeColorFrame
+themeColorFrame, themeColorHandle = appearanceSection:AddColorPicker({
+Name = "Selected color",
+Description = "Edit the selected color using swatches, RGB values or a HEX value.",
+Default = Theme:Get("Color Theme"),
+Callback = function(color)
+local selectedTab = getSelectedThemeTab()
+local roleName = themeRoleControl and themeRoleControl:GetValue() or "Accent"
+local themeKey = themeRoleKeys[roleName] or "Color Theme"
+local ok, err = Theme:SetTabColor(selectedTab, themeKey, color)
+if not ok then warn("[JustHub] Tab color update failed: " .. tostring(err)) end
+end
+})
+appearanceSection:AddButton({
+Name = "Reset selected color role",
+ButtonText = "RESET COLOR",
+Description = "Restore only the selected color role to the global theme.",
+Callback = function()
+local roleName = themeRoleControl and themeRoleControl:GetValue() or "Accent"
+local themeKey = themeRoleKeys[roleName] or "Color Theme"
+Theme:ResetTab(getSelectedThemeTab(), themeKey)
+syncAppearanceColor()
+end
+})
+appearanceSection:AddButton({
+Name = "Reset selected tab colors",
+ButtonText = "RESET TAB",
+Description = "Remove all custom colors from the selected tab.",
+Callback = function()
+Theme:ResetTab(getSelectedThemeTab())
+syncAppearanceColor()
+Library:Notify({Title = "Appearance reset", Message = "Selected tab restored to the current global theme.", Duration = 3})
+end
+})
+local globalThemeNames = {"CrimsonGalaxy", "Darker", "Dark", "Purple", "Light", "Neon", "Forest", "Aqua", "Crimson", "Solar", "Pastel", "Cyber", "Ocean", "Desert", "Galaxy", "Vintage", "Rainbow", "Midnight", "Graphite", "Aurora", "Ember", "Monochrome"}
+appearanceSection:AddDropdown({
+Name = "Global theme preset",
+Description = "Change the base palette used by the complete interface.",
+Options = globalThemeNames,
+Default = Theme.CurrentName or "CrimsonGalaxy",
+Callback = function(themeName)
+local ok, err = Theme:Apply(themeName)
+if ok then
+Library.Save.Theme = themeName
+syncAppearanceColor()
+else
+warn("[JustHub] Theme preset failed: " .. tostring(err))
+end
+end
+})
+window._RefreshDashboardThemeTargets = function()
+if themeTargetControl and type(themeTargetControl.Refresh) == "function" then
+local selected = themeTargetControl:GetValue()
+themeTargetControl:Refresh(getWindowTabNames(), true)
+if window:GetTab(selected) then
+ themeTargetControl:SetValue(selected)
+else
+ themeTargetControl:SetValue("Dashboard")
+end
+syncAppearanceColor()
+end
+end
+syncAppearanceColor()
 for _, builtinSection in ipairs(dashboard.Sections) do
 builtinSection._builtinLocked = true
 local originalDestroy = builtinSection.Destroy
@@ -5608,13 +5999,13 @@ JustHub.Info = {
 Name = "JustHub",
 Developer = "Lilith-VnK",
 Creator = "Lilith-VnK",
-Version = "2.3.2",
+Version = "2.5.0",
 SchemaVersion = Modules.ConfigManager.SchemaVersion,
 }
 JustHub.Save = {
 UISize = {960, 620},
 TabSize = 184,
-Theme = "Darker",
+Theme = "CrimsonGalaxy",
 Locked = false,
 Transparency = 0,
 }
@@ -6160,17 +6551,17 @@ self._windowOptions = options
 if options.ShowLoadingScreen ~= false and self._activeLoadingScreen == nil then
 self:ShowLoadingScreen(options.LoadingDuration or 2.0, options.LoadingCallback)
 end
-local selectedTheme = options.Theme or ((self.Save.Theme == "Custom" and self._customTheme) and self._customTheme) or self.Save.Theme or "Darker"
+local selectedTheme = options.Theme or ((self.Save.Theme == "Custom" and self._customTheme) and self._customTheme) or self.Save.Theme or "CrimsonGalaxy"
 if type(selectedTheme) == "string" then
-if not Theme.Themes[selectedTheme] then selectedTheme = "Darker" end
+if not Theme.Themes[selectedTheme] then selectedTheme = "CrimsonGalaxy" end
 elseif not Theme:IsValid(selectedTheme) then
-selectedTheme = "Darker"
+selectedTheme = "CrimsonGalaxy"
 end
 local themeOk, themeError = Theme:Apply(selectedTheme)
 if not themeOk then
 warn("[JustHub] Initial theme fallback: " .. tostring(themeError))
 Theme:Apply("Darker")
-selectedTheme = "Darker"
+selectedTheme = "CrimsonGalaxy"
 end
 if type(selectedTheme) == "table" then
 self._customTheme = table.clone(selectedTheme)
