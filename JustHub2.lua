@@ -5429,6 +5429,196 @@ end
 local dashboard = window:AddTab("Dashboard", "home")
 dashboard.IsBuiltin = true
 dashboard.PageDescription.Text = "Library identity, account and live environment diagnostics."
+local builtinMenuSection = dashboard:AddSection("Built-in Menu")
+local builtinToolsSection = dashboard:AddSection("Built-in Tools")
+builtinToolsSection.Frame.Visible = false
+local builtinToolsOpen = false
+builtinMenuSection:AddButton({
+Name = "Built-in Features",
+ButtonText = "OPEN MENU",
+Description = "Open the built-in player tools available only from this Dashboard.",
+Callback = function()
+builtinToolsOpen = not builtinToolsOpen
+builtinToolsSection.Frame.Visible = builtinToolsOpen
+end
+})
+local builtinRunService = game:GetService("RunService")
+local builtinCharacter = player.Character
+local builtinMovementEnabled = {WalkSpeed = false, JumpPower = false, Noclip = false}
+local builtinMovementValues = {WalkSpeed = 32, JumpPower = 70}
+local builtinHumanoidDefaults = setmetatable({}, {__mode = "k"})
+local builtinOriginalCollisions = setmetatable({}, {__mode = "k"})
+local builtinNoclipConnection
+local function getBuiltinCharacter()
+local character = player.Character
+if character then builtinCharacter = character end
+return character
+end
+local function getBuiltinHumanoid()
+local character = getBuiltinCharacter()
+return character and character:FindFirstChildOfClass("Humanoid") or nil
+end
+local function applyBuiltinMovement()
+local humanoid = getBuiltinHumanoid()
+if not humanoid then return end
+if builtinMovementEnabled.WalkSpeed or builtinMovementEnabled.JumpPower then
+if not builtinHumanoidDefaults[humanoid] then
+builtinHumanoidDefaults[humanoid] = {
+WalkSpeed = humanoid.WalkSpeed,
+UseJumpPower = humanoid.UseJumpPower,
+JumpPower = humanoid.JumpPower,
+JumpHeight = humanoid.JumpHeight,
+}
+end
+if builtinMovementEnabled.WalkSpeed then
+humanoid.WalkSpeed = builtinMovementValues.WalkSpeed
+else
+humanoid.WalkSpeed = builtinHumanoidDefaults[humanoid].WalkSpeed
+end
+if builtinMovementEnabled.JumpPower then
+humanoid.UseJumpPower = true
+humanoid.JumpPower = builtinMovementValues.JumpPower
+else
+local defaults = builtinHumanoidDefaults[humanoid]
+humanoid.UseJumpPower = defaults.UseJumpPower
+humanoid.JumpPower = defaults.JumpPower
+humanoid.JumpHeight = defaults.JumpHeight
+end
+else
+local defaults = builtinHumanoidDefaults[humanoid]
+if defaults then
+humanoid.WalkSpeed = defaults.WalkSpeed
+humanoid.UseJumpPower = defaults.UseJumpPower
+humanoid.JumpPower = defaults.JumpPower
+humanoid.JumpHeight = defaults.JumpHeight
+builtinHumanoidDefaults[humanoid] = nil
+end
+end
+end
+local function restoreBuiltinCollisions()
+for part, original in pairs(builtinOriginalCollisions) do
+if part and part.Parent then
+pcall(function() part.CanCollide = original end)
+end
+builtinOriginalCollisions[part] = nil
+end
+end
+local function setBuiltinNoclip(enabled)
+builtinMovementEnabled.Noclip = enabled == true
+if builtinNoclipConnection then
+windowScope:Disconnect(builtinNoclipConnection)
+builtinNoclipConnection = nil
+end
+if not builtinMovementEnabled.Noclip then
+restoreBuiltinCollisions()
+return
+end
+builtinNoclipConnection = windowScope:Connect(builtinRunService.Stepped, function()
+local character = getBuiltinCharacter()
+if not character then return end
+for _, descendant in ipairs(character:GetDescendants()) do
+if descendant:IsA("BasePart") and descendant.CanCollide then
+if builtinOriginalCollisions[descendant] == nil then
+builtinOriginalCollisions[descendant] = true
+end
+descendant.CanCollide = false
+end
+end
+end)
+end
+builtinToolsSection:AddToggle({
+Name = "WalkSpeed",
+Description = "Apply a custom local Humanoid WalkSpeed. The experience server may override it.",
+Default = false,
+Callback = function(enabled)
+builtinMovementEnabled.WalkSpeed = enabled
+applyBuiltinMovement()
+end
+})
+builtinToolsSection:AddSlider({
+Name = "WalkSpeed value",
+Description = "Target speed used while WalkSpeed is enabled.",
+Min = 8,
+Max = 100,
+Step = 1,
+Default = builtinMovementValues.WalkSpeed,
+Callback = function(value)
+builtinMovementValues.WalkSpeed = value
+if builtinMovementEnabled.WalkSpeed then applyBuiltinMovement() end
+end
+})
+builtinToolsSection:AddToggle({
+Name = "Jump Power",
+Description = "Apply custom JumpPower. This temporarily enables UseJumpPower on the local Humanoid.",
+Default = false,
+Callback = function(enabled)
+builtinMovementEnabled.JumpPower = enabled
+applyBuiltinMovement()
+end
+})
+builtinToolsSection:AddSlider({
+Name = "Jump Power value",
+Description = "Target jump power used while Jump Power is enabled.",
+Min = 20,
+Max = 150,
+Step = 1,
+Default = builtinMovementValues.JumpPower,
+Callback = function(value)
+builtinMovementValues.JumpPower = value
+if builtinMovementEnabled.JumpPower then applyBuiltinMovement() end
+end
+})
+builtinToolsSection:AddToggle({
+Name = "Noclip",
+Description = "Disable collision on your local character parts. Server-side collision or anti-cheat may override this.",
+Default = false,
+Callback = function(enabled)
+setBuiltinNoclip(enabled)
+end
+})
+builtinToolsSection:AddButton({
+Name = "Restore movement",
+ButtonText = "RESTORE",
+Description = "Turn off movement tools and restore the captured local character values.",
+Callback = function()
+builtinMovementEnabled.WalkSpeed = false
+builtinMovementEnabled.JumpPower = false
+builtinMovementEnabled.Noclip = false
+applyBuiltinMovement()
+setBuiltinNoclip(false)
+restoreBuiltinCollisions()
+end
+})
+windowScope:Connect(player.CharacterAdded, function(character)
+builtinCharacter = character
+ task.defer(function()
+if character.Parent then applyBuiltinMovement() end
+end)
+end)
+windowScope:Connect(player.CharacterRemoving, function(character)
+if character == builtinCharacter then
+restoreBuiltinCollisions()
+builtinCharacter = nil
+end
+end)
+windowScope:AddCleanup(function()
+if builtinNoclipConnection then
+windowScope:Disconnect(builtinNoclipConnection)
+builtinNoclipConnection = nil
+end
+restoreBuiltinCollisions()
+for humanoid, defaults in pairs(builtinHumanoidDefaults) do
+if humanoid and humanoid.Parent then
+pcall(function()
+humanoid.WalkSpeed = defaults.WalkSpeed
+humanoid.UseJumpPower = defaults.UseJumpPower
+humanoid.JumpPower = defaults.JumpPower
+humanoid.JumpHeight = defaults.JumpHeight
+end)
+end
+builtinHumanoidDefaults[humanoid] = nil
+end
+end)
 local identitySection = dashboard:AddSection("Library")
 local dashboardHero = make("Frame", {
 Name = "DashboardHero",
@@ -5493,7 +5683,7 @@ BorderSizePixel = 0,
 ZIndex = 4,
 }, dashboardHero)
 rounded(heroVersionPill, 7)
-makeText(heroVersionPill, "V2.5.0", UDim2.new(), UDim2.new(1, 0, 1, 0), {
+makeText(heroVersionPill, "V2.6.0", UDim2.new(), UDim2.new(1, 0, 1, 0), {
 Font = Enum.Font.GothamBold,
 TextSize = 9,
 ColorKey = "Color Text",
@@ -5502,7 +5692,7 @@ ZIndex = 5,
 })
 local libraryNameInfo = identitySection:AddLabel({Title = "Framework", Description = "JustHub", Badge = "BUILT-IN"})
 local developerInfo = identitySection:AddLabel({Title = "Developer", Description = "Lilith-VnK"})
-local versionInfo = identitySection:AddLabel({Title = "Version", Description = tostring(Library.Info and Library.Info.Version or "2.5.1")})
+local versionInfo = identitySection:AddLabel({Title = "Version", Description = tostring(Library.Info and Library.Info.Version or "2.6.0")})
 local repositoryInfo = identitySection:AddLabel({Title = "Repository", Description = "https://github.com/Lilith-VnK/JustHub-UI2"})
 local profileSection = dashboard:AddSection("Roblox Profile")
 local profileAvatar = make("ImageLabel", {
@@ -6010,7 +6200,7 @@ JustHub.Info = {
 Name = "JustHub",
 Developer = "Lilith-VnK",
 Creator = "Lilith-VnK",
-Version = "2.5.0",
+Version = "2.6.0",
 SchemaVersion = Modules.ConfigManager.SchemaVersion,
 }
 JustHub.Save = {
