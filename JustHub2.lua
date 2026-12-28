@@ -3855,7 +3855,6 @@ ClipsDescendants = true, Active = true, ZIndex = 1,
 }, screen)
 bind(main, "BackgroundColor3", "Color Hub 2")
 corner(main, Tokens.Geometry.WindowRadius)
-border(main, 1)
 local galaxyBackdrop = make("Frame", {
 Name = "GalaxyBackdrop",
 Size = UDim2.fromScale(1, 1),
@@ -3865,6 +3864,8 @@ BorderSizePixel = 0,
 ClipsDescendants = true,
 ZIndex = 1,
 }, main)
+corner(galaxyBackdrop, Tokens.Geometry.WindowRadius)
+border(galaxyBackdrop, 1)
 local galaxyBaseGradient = make("UIGradient", {
 Color = ColorSequence.new({
 ColorSequenceKeypoint.new(0, Color3.fromRGB(3, 5, 12)),
@@ -3904,14 +3905,14 @@ BorderSizePixel = 0,
 ZIndex = 1,
 }, galaxyBackdrop)
 local starRandom = Random.new(250528)
-for starIndex = 1, 58 do
+for starIndex = 1, 112 do
 local starSize = starRandom:NextInteger(1, 3)
 local star = make("Frame", {
 Name = "GalaxyStar" .. tostring(starIndex),
-Position = UDim2.new(starRandom:NextNumber(0.025, 0.66), 0, starRandom:NextNumber(0.025, 0.975), 0),
+Position = UDim2.new(starRandom:NextNumber(0.025, 0.72), 0, starRandom:NextNumber(0.025, 0.975), 0),
 Size = UDim2.fromOffset(starSize, starSize),
 BackgroundColor3 = starRandom:NextNumber() > 0.72 and Color3.fromRGB(255, 185, 190) or Color3.fromRGB(185, 207, 235),
-BackgroundTransparency = starRandom:NextNumber(0.18, 0.62),
+BackgroundTransparency = starRandom:NextNumber(0.08, 0.38),
 BorderSizePixel = 0,
 ZIndex = 1,
 }, galaxyBackdrop)
@@ -3922,7 +3923,7 @@ Name = "GalaxyNebulaGlow",
 Position = UDim2.new(0.16, 0, 0.62, 0),
 Size = UDim2.fromOffset(190, 120),
 BackgroundColor3 = Color3.fromRGB(59, 54, 117),
-BackgroundTransparency = 0.91,
+BackgroundTransparency = 0.84,
 BorderSizePixel = 0,
 ZIndex = 1,
 }, galaxyBackdrop)
@@ -3935,6 +3936,16 @@ BackgroundTransparency = 0.09, BorderSizePixel = 0,
 Active = true, ZIndex = 2,
 }, main)
 bind(header, "BackgroundColor3", "Color Hub 1")
+corner(header, Tokens.Geometry.WindowRadius)
+local headerBottomMask = make("Frame", {
+Name = "HeaderBottomCornerMask",
+Position = UDim2.new(0, 0, 1, -math.max(8, Tokens.Geometry.WindowRadius)),
+Size = UDim2.new(1, 0, 0, math.max(8, Tokens.Geometry.WindowRadius)),
+BackgroundColor3 = Theme:Get("Color Hub 1"),
+BorderSizePixel = 0,
+ZIndex = 2,
+}, header)
+bind(headerBottomMask, "BackgroundColor3", "Color Hub 1")
 local headerGradient = make("UIGradient", {
 Color = ColorSequence.new({
 ColorSequenceKeypoint.new(0, Theme:Get("Color Hub 1")),
@@ -4070,7 +4081,7 @@ Name = "Sidebar",
 Position = UDim2.new(0, 14, 0, 12),
 Size = UDim2.new(0, sideWidth, 1, -24),
 BackgroundColor3 = Theme:Get("Color Hub 1"),
-BackgroundTransparency = 0.08, BorderSizePixel = 0, ZIndex = 2,
+BackgroundTransparency = 0.30, BorderSizePixel = 0, ZIndex = 2,
 }, body)
 bind(sidebar, "BackgroundColor3", "Color Hub 1")
 corner(sidebar, Tokens.Geometry.SidebarRadius)
@@ -4127,7 +4138,7 @@ Name = "ContentContainer",
 Position = UDim2.new(0, sideWidth + 28, 0, 12),
 Size = UDim2.new(1, -(sideWidth + 42), 1, -24),
 BackgroundColor3 = Theme:Get("Color Hub 1"),
-BackgroundTransparency = 0.11, BorderSizePixel = 0,
+BackgroundTransparency = 0.34, BorderSizePixel = 0,
 ClipsDescendants = true, ZIndex = 2,
 }, body)
 bind(content, "BackgroundColor3", "Color Hub 1")
@@ -4138,7 +4149,7 @@ Name = "SearchFrame",
 Position = UDim2.new(0, 12, 0, 12),
 Size = UDim2.new(1, -24, 0, 40),
 BackgroundColor3 = Theme:Get("Color Hub 2"),
-BackgroundTransparency = 0.08, BorderSizePixel = 0, ZIndex = 3,
+BackgroundTransparency = 0.18, BorderSizePixel = 0, ZIndex = 3,
 }, content)
 bind(searchFrame, "BackgroundColor3", "Color Hub 2")
 corner(searchFrame, 7)
@@ -5491,7 +5502,7 @@ ZIndex = 5,
 })
 local libraryNameInfo = identitySection:AddLabel({Title = "Framework", Description = "JustHub", Badge = "BUILT-IN"})
 local developerInfo = identitySection:AddLabel({Title = "Developer", Description = "Lilith-VnK"})
-local versionInfo = identitySection:AddLabel({Title = "Version", Description = tostring(Library.Info and Library.Info.Version or "Unknown")})
+local versionInfo = identitySection:AddLabel({Title = "Version", Description = tostring(Library.Info and Library.Info.Version or "2.5.1")})
 local repositoryInfo = identitySection:AddLabel({Title = "Repository", Description = "https://github.com/Lilith-VnK/JustHub-UI2"})
 local profileSection = dashboard:AddSection("Roblox Profile")
 local profileAvatar = make("ImageLabel", {
